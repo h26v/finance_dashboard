@@ -1,0 +1,102 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<header class="main-header">
+    <div>
+        <h1>Financial Reports</h1>
+        <p>Comprehensive financial analysis and insights</p>
+    </div>
+</header>
+
+<div class="dashboard-grid">
+    <!-- Monthly Summary -->
+    <div class="card summary-card">
+        <h3>This Month Summary</h3>
+        <div class="summary-stats">
+            <div class="stat-item">
+                <span class="stat-label">Total Income</span>
+                <span class="stat-value positive">${{ "%.2f"|format(monthly_income) }}</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Total Expenses</span>
+                <span class="stat-value negative">${{ "%.2f"|format(monthly_expenses) }}</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Net Income</span>
+                <span class="stat-value {% if monthly_income - monthly_expenses >= 0 %}positive{% else %}negative{% endif %}">
+                    ${{ "%.2f"|format(monthly_income - monthly_expenses) }}
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Expense Categories -->
+    <div class="card chart-card">
+        <h3>Top Expense Categories</h3>
+        {% if top_categories %}
+            <div class="category-list">
+                {% for category in top_categories %}
+                <div class="category-item">
+                    <span class="category-name">{{ category.name }}</span>
+                    <span class="category-amount">${{ "%.2f"|format(category.total) }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="empty-message">No expense data available</p>
+        {% endif %}
+    </div>
+
+    <!-- Account Balances -->
+    <div class="card accounts-summary">
+        <h3>Account Balances</h3>
+        {% if accounts %}
+            <div class="account-list">
+                {% for account in accounts %}
+                <div class="account-item">
+                    <div class="account-info">
+                        <span class="account-name">{{ account.name }}</span>
+                        <span class="account-type">{{ account.type }}</span>
+                    </div>
+                    <span class="account-balance">${{ "%.2f"|format(account.balance) }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="empty-message">No accounts found</p>
+        {% endif %}
+    </div>
+
+    <!-- Outstanding Loans -->
+    <div class="card loans-summary">
+        <h3>Outstanding Loans & Lendings</h3>
+        {% if outstanding_loans %}
+            <div class="loan-list">
+                {% for loan in outstanding_loans %}
+                <div class="loan-item">
+                    <div class="loan-info">
+                        <span class="loan-person">{{ loan.person_name }}</span>
+                        <span class="loan-type">{{ loan.type }}</span>
+                        <span class="loan-due">Due: {{ loan.due_date.strftime('%b %d, %Y') }}</span>
+                    </div>
+                    <span class="loan-amount">${{ "%.2f"|format(loan.principal_amount) }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="empty-message">No outstanding loans or lendings</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="card quick-actions-card">
+    <h3>Quick Actions</h3>
+    <div class="action-buttons">
+        <a href="{{ url_for('main.add_transaction') }}" class="btn btn-primary">Add Transaction</a>
+        <a href="{{ url_for('main.add_account') }}" class="btn btn-secondary">Add Account</a>
+        <a href="{{ url_for('main.add_loan') }}" class="btn btn-secondary">Add Loan/Lending</a>
+        <a href="{{ url_for('main.transfer_money') }}" class="btn btn-secondary">Transfer Money</a>
+    </div>
+</div>
+{% endblock %}

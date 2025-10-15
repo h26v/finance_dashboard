@@ -1,0 +1,82 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<header class="main-header">
+    <div>
+        <h1>Dashboard</h1>
+        <p>Welcome back, Sarah! Here's your financial overview.</p>
+    </div>
+    <div class="header-actions">
+        <button class="add-transaction-btn">+ Add Transaction</button>
+    </div>
+</header>
+
+<div class="dashboard-grid">
+    <div class="card summary-card">
+        <h3>Total Balance</h3>
+        <p class="amount">${{ "%.2f"|format(total_balance) }}</p>
+        <span class="change positive">+5.2% vs last month</span>
+    </div>
+    <div class="card summary-card">
+        <h3>This Month Income</h3>
+        <p class="amount">${{ "%.2f"|format(income_this_month) }}</p>
+        <span class="change positive">+12.5% vs last month</span>
+    </div>
+    <div class="card summary-card">
+        <h3>This Month Expenses</h3>
+        <p class="amount">${{ "%.2f"|format(expenses_this_month) }}</p>
+        <span class="change negative">+8.1% vs last month</span>
+    </div>
+
+    <div class="card chart-card-large">
+        <h3>Income vs Expenses</h3>
+        <div id="incomeVsExpensesChartContainer">
+            <canvas id="incomeVsExpensesChart"></canvas>
+        </div>
+        <div id="incomeVsExpensesChartError" style="display: none; padding: 20px; text-align: center; color: #dc3545;">
+            <p>Unable to load chart data. Please try refreshing the page.</p>
+        </div>
+    </div>
+    <div class="card chart-card-small">
+        <h3>Expense Categories</h3>
+        <div id="expenseCategoriesChartContainer">
+            <canvas id="expenseCategoriesChart"></canvas>
+        </div>
+        <div id="expenseCategoriesChartError" style="display: none; padding: 20px; text-align: center; color: #dc3545;">
+            <p>Unable to load chart data. Please try refreshing the page.</p>
+        </div>
+    </div>
+
+    <div class="card quick-actions-card">
+        <h3>Quick Actions</h3>
+        <ul>
+            <li>Add Account</li>
+            <li>Record Loan</li>
+            <li>Export Report</li>
+        </ul>
+    </div>
+    <div class="card recent-transactions-card">
+        <h3>Recent Transactions</h3>
+        <ul>
+            {% for tx in recent_transactions %}
+            <li>
+                <div class="transaction-info">
+                    <strong>{{ tx.description }}</strong>
+                    <span>{{ tx.date.strftime('%b %d, %Y') }} &bull; {{ tx.account.name }}</span>
+                </div>
+                {% if tx.type == 'Income' %}
+                <span class="transaction-amount positive">+${{ "%.2f"|format(tx.amount) }}</span>
+                {% else %}
+                <span class="transaction-amount negative">-${{ "%.2f"|format(tx.amount) }}</span>
+                {% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+
+<script>
+    const incomeVsExpensesData = {{ income_vs_expenses_data | tojson }};
+    const expenseCategoriesData = {{ expense_categories_data | tojson }};
+</script>
+{% endblock %}

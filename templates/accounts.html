@@ -1,0 +1,48 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<header class="main-header">
+    <div>
+        <h1>Account Management</h1>
+        <p>Manage your financial accounts and balances</p>
+    </div>
+    <div class="header-actions">
+        <a href="{{ url_for('main.add_account') }}" class="btn btn-primary">+ Add Account</a>
+        <a href="{{ url_for('main.transfer_money') }}" class="btn btn-secondary">Transfer Money</a>
+    </div>
+</header>
+
+<div class="dashboard-grid">
+    <div class="card summary-card">
+        <h3>Total Balance</h3>
+        <p class="amount">${{ "%.2f"|format(total_balance) }}</p>
+        <span class="change positive">All Accounts</span>
+    </div>
+
+    {% for account in accounts %}
+    <div class="card account-card">
+        <div class="account-header">
+            <h3>{{ account.name }}</h3>
+            <span class="account-type">{{ account.type }}</span>
+        </div>
+        <div class="account-balance">
+            <p class="amount">${{ "%.2f"|format(account.balance) }}</p>
+        </div>
+        <div class="account-actions">
+            <a href="{{ url_for('main.edit_account', account_id=account.id) }}" class="btn btn-sm btn-outline">Edit</a>
+            <form method="POST" action="{{ url_for('main.delete_account', account_id=account.id) }}" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete this account?')">
+                <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% if not accounts %}
+<div class="empty-state">
+    <h3>No Accounts Found</h3>
+    <p>Get started by adding your first account.</p>
+    <a href="{{ url_for('main.add_account') }}" class="btn btn-primary">Add Account</a>
+</div>
+{% endif %}
+{% endblock %}

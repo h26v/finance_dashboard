@@ -1,0 +1,77 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<header class="main-header">
+    <div>
+        <h1>Add Loan/Lending</h1>
+        <p>Record a new loan or lending activity</p>
+    </div>
+    <div class="header-actions">
+        <a href="{{ url_for('main.loans') }}" class="btn btn-secondary">← Back to Loans</a>
+    </div>
+</header>
+
+<div class="form-container">
+    <div class="card">
+        <form method="POST">
+            <div class="form-group">
+                <label for="type">Type</label>
+                <select id="type" name="type" required class="form-control">
+                    <option value="">Select Type</option>
+                    <option value="Loan">Loan (I borrowed money)</option>
+                    <option value="Lending">Lending (I lent money)</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="person_name" id="person_label">Lender Name</label>
+                <input type="text" id="person_name" name="person_name" required class="form-control" placeholder="e.g., John Smith">
+            </div>
+            
+            <div class="form-group">
+                <label for="principal_amount">Principal Amount</label>
+                <input type="number" id="principal_amount" name="principal_amount" step="0.01" min="0.01" required class="form-control" placeholder="0.00">
+            </div>
+            
+            <div class="form-group">
+                <label for="interest_rate">Interest Rate (% per year)</label>
+                <input type="number" id="interest_rate" name="interest_rate" step="0.01" min="0" max="100" class="form-control" placeholder="0.00" value="0">
+            </div>
+            
+            <div class="form-group">
+                <label for="loan_date">Loan Date</label>
+                <input type="date" id="loan_date" name="loan_date" required class="form-control">
+            </div>
+            
+            <div class="form-group">
+                <label for="due_date">Due Date</label>
+                <input type="date" id="due_date" name="due_date" required class="form-control">
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Add Loan/Lending</button>
+                <a href="{{ url_for('main.loans') }}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+// Set today's date as default for loan date
+document.getElementById('loan_date').value = new Date().toISOString().split('T')[0];
+
+// Update person label based on type selection
+document.getElementById('type').addEventListener('change', function() {
+    const personLabel = document.getElementById('person_label');
+    const personInput = document.getElementById('person_name');
+    
+    if (this.value === 'Loan') {
+        personLabel.textContent = 'Lender Name';
+        personInput.placeholder = 'e.g., Bank, John Smith';
+    } else if (this.value === 'Lending') {
+        personLabel.textContent = 'Borrower Name';
+        personInput.placeholder = 'e.g., Jane Doe, Friend';
+    }
+});
+</script>
+{% endblock %}
