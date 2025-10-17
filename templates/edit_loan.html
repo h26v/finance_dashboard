@@ -1,81 +1,124 @@
 {% extends "layout.html" %}
 
 {% block content %}
-<header class="main-header">
-    <div>
-        <h1>Edit Loan/Lending</h1>
-        <p>Update loan or lending details</p>
-    </div>
-    <div class="header-actions">
-        <a href="{{ url_for('main.loans') }}" class="btn btn-secondary">← Back to Loans</a>
-    </div>
-</header>
-
-<div class="form-container">
-    <div class="card">
-        <form method="POST">
-            <div class="form-group">
-                <label for="type">Type</label>
-                <select id="type" name="type" required class="form-control">
-                    <option value="Loan" {% if loan.type == 'Loan' %}selected{% endif %}>Loan (I borrowed money)</option>
-                    <option value="Lending" {% if loan.type == 'Lending' %}selected{% endif %}>Lending (I lent money)</option>
+<div class="flex flex-col items-center justify-center min-h-[70vh]">
+    <div class="w-full max-w-md bg-[#1c2620] rounded-xl shadow-lg p-8">
+        <div class="mb-6">
+            <a href="{{ url_for('khoan_no.index') }}" class="text-[#9eb7a8] hover:text-primary text-sm flex items-center gap-1 mb-2 transition-colors">
+                <span class="material-symbols-outlined text-base">arrow_back</span>
+                Quay lại danh sách khoản nợ
+            </a>
+            <h1 class="text-2xl font-bold text-white mb-1">Chỉnh sửa khoản vay/cho vay</h1>
+            <p class="text-[#9eb7a8] text-sm">Cập nhật thông tin khoản vay hoặc cho vay</p>
+        </div>
+        <form method="POST" class="flex flex-col gap-5">
+            <div>
+                <label for="type" class="block text-[#9eb7a8] text-sm font-medium mb-1">Loại</label>
+                <select id="type" name="type" required class="w-full rounded-lg bg-[#111714] border border-[#232e28] text-white px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary transition">
+                    <option value="Loan" {% if loan.type == 'Loan' %}selected{% endif %}>Vay (Tôi đi vay)</option>
+                    <option value="Lending" {% if loan.type == 'Lending' %}selected{% endif %}>Cho vay (Tôi cho vay)</option>
                 </select>
             </div>
-            
-            <div class="form-group">
-                <label for="person_name" id="person_label">
-                    {% if loan.type == 'Loan' %}Lender Name{% else %}Borrower Name{% endif %}
+            <div>
+                <label for="person_name" id="person_label" class="block text-[#9eb7a8] text-sm font-medium mb-1">
+                    {% if loan.type == 'Loan' %}Tên người cho vay{% else %}Tên người vay{% endif %}
                 </label>
-                <input type="text" id="person_name" name="person_name" required class="form-control" value="{{ loan.person_name }}">
+                <input type="text" id="person_name" name="person_name" required class="w-full rounded-lg bg-[#111714] border border-[#232e28] text-white px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary transition" value="{{ loan.person_name }}">
             </div>
-            
-            <div class="form-group">
-                <label for="principal_amount">Principal Amount</label>
-                <input type="number" id="principal_amount" name="principal_amount" step="0.01" min="0.01" required class="form-control" value="{{ loan.principal_amount }}">
+            <div>
+                <label for="principal_amount" class="block text-[#9eb7a8] text-sm font-medium mb-1">Số tiền gốc</label>
+                <div class="relative">
+                    <input type="text" id="principal_amount" name="principal_amount" required list="loan-amount-suggestions" class="w-full rounded-lg bg-[#111714] border border-[#232e28] text-white px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary transition" value="{{ loan.principal_amount }}" placeholder="Nhập hoặc chọn số tiền">
+                    <datalist id="loan-amount-suggestions">
+                        <option value="1000000">1,000,000 ₫</option>
+                        <option value="2000000">2,000,000 ₫</option>
+                        <option value="5000000">5,000,000 ₫</option>
+                        <option value="10000000">10,000,000 ₫</option>
+                        <option value="20000000">20,000,000 ₫</option>
+                        <option value="50000000">50,000,000 ₫</option>
+                        <option value="100000000">100,000,000 ₫</option>
+                    </datalist>
+                </div>
             </div>
-            
-            <div class="form-group">
-                <label for="interest_rate">Interest Rate (% per year)</label>
-                <input type="number" id="interest_rate" name="interest_rate" step="0.01" min="0" max="100" class="form-control" value="{{ loan.interest_rate }}">
+            <div>
+                <label for="interest_rate" class="block text-[#9eb7a8] text-sm font-medium mb-1">Lãi suất (%/năm)</label>
+                <div class="relative">
+                    <input type="text" id="interest_rate" name="interest_rate" list="interest-rate-suggestions" class="w-full rounded-lg bg-[#111714] border border-[#232e28] text-white px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary transition" value="{{ loan.interest_rate }}" placeholder="Nhập hoặc chọn lãi suất">
+                    <datalist id="interest-rate-suggestions">
+                        <option value="0">0%</option>
+                        <option value="5">5%</option>
+                        <option value="8">8%</option>
+                        <option value="10">10%</option>
+                        <option value="12">12%</option>
+                        <option value="15">15%</option>
+                        <option value="18">18%</option>
+                        <option value="20">20%</option>
+                    </datalist>
+                </div>
             </div>
-            
-            <div class="form-group">
-                <label for="loan_date">Loan Date</label>
-                <input type="date" id="loan_date" name="loan_date" required class="form-control" value="{{ loan.loan_date.strftime('%Y-%m-%d') }}">
+            <div>
+                <label for="loan_date" class="block text-[#9eb7a8] text-sm font-medium mb-1">Ngày vay</label>
+                <input type="date" id="loan_date" name="loan_date" required class="w-full rounded-lg bg-[#111714] border border-[#232e28] text-white px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary transition" value="{{ loan.loan_date.strftime('%Y-%m-%d') }}">
             </div>
-            
-            <div class="form-group">
-                <label for="due_date">Due Date</label>
-                <input type="date" id="due_date" name="due_date" required class="form-control" value="{{ loan.due_date.strftime('%Y-%m-%d') }}">
+            <div>
+                <label for="due_date" class="block text-[#9eb7a8] text-sm font-medium mb-1">Ngày đáo hạn</label>
+                <input type="date" id="due_date" name="due_date" required class="w-full rounded-lg bg-[#111714] border border-[#232e28] text-white px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary transition" value="{{ loan.due_date.strftime('%Y-%m-%d') }}">
             </div>
-            
-            <div class="form-group">
-                <label for="status">Status</label>
-                <select id="status" name="status" required class="form-control">
-                    <option value="Active" {% if loan.status == 'Active' %}selected{% endif %}>Active</option>
-                    <option value="Paid" {% if loan.status == 'Paid' %}selected{% endif %}>Paid</option>
-                    <option value="Overdue" {% if loan.status == 'Overdue' %}selected{% endif %}>Overdue</option>
+            <div>
+                <label for="status" class="block text-[#9eb7a8] text-sm font-medium mb-1">Trạng thái</label>
+                <select id="status" name="status" required class="w-full rounded-lg bg-[#111714] border border-[#232e28] text-white px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary transition">
+                    <option value="Active" {% if loan.status == 'Active' %}selected{% endif %}>Đang hoạt động</option>
+                    <option value="Paid" {% if loan.status == 'Paid' %}selected{% endif %}>Đã thanh toán</option>
+                    <option value="Overdue" {% if loan.status == 'Overdue' %}selected{% endif %}>Quá hạn</option>
                 </select>
             </div>
-            
-            <div class="form-actions">
-                <button type="submit" class="btn btn-primary">Update Loan/Lending</button>
-                <a href="{{ url_for('main.loans') }}" class="btn btn-secondary">Cancel</a>
+            <div class="flex gap-3 mt-2">
+                <button type="submit" class="flex-1 bg-primary text-background-dark font-semibold rounded-lg px-4 py-2 hover:bg-[#19b555] transition-colors">Cập nhật</button>
+                <a href="{{ url_for('khoan_no.index') }}" class="flex-1 bg-[#232e28] text-white font-semibold rounded-lg px-4 py-2 text-center hover:bg-[#29382f] transition-colors">Huỷ</a>
             </div>
         </form>
     </div>
 </div>
-
 <script>
-// Update person label based on type selection
-document.getElementById('type').addEventListener('change', function() {
-    const personLabel = document.getElementById('person_label');
+// Format principal amount input
+const principalInput = document.getElementById('principal_amount');
+if (principalInput) {
+    principalInput.addEventListener('input', function(e) {
+        let value = e.target.value.replace(/[^0-9.]/g, '');
+        e.target.value = value;
+    });
     
-    if (this.value === 'Loan') {
-        personLabel.textContent = 'Lender Name';
-    } else if (this.value === 'Lending') {
-        personLabel.textContent = 'Borrower Name';
-    }
-});
+    principalInput.addEventListener('blur', function(e) {
+        let value = e.target.value.replace(/[^0-9.]/g, '');
+        if (value && parseFloat(value) > 0) {
+            e.target.setCustomValidity('');
+        } else {
+            e.target.setCustomValidity('Vui lòng nhập số tiền hợp lệ');
+        }
+    });
+}
+
+// Format interest rate input
+const interestInput = document.getElementById('interest_rate');
+if (interestInput) {
+    interestInput.addEventListener('input', function(e) {
+        let value = e.target.value.replace(/[^0-9.]/g, '');
+        if (parseFloat(value) > 100) value = '100';
+        e.target.value = value;
+    });
+}
+
+// Update person label based on type selection
+const typeSelect = document.getElementById('type');
+if (typeSelect) {
+    typeSelect.addEventListener('change', function() {
+        const personLabel = document.getElementById('person_label');
+        if (this.value === 'Loan') {
+            personLabel.textContent = 'Tên người cho vay';
+        } else if (this.value === 'Lending') {
+            personLabel.textContent = 'Tên người vay';
+        }
+    });
+}
 </script>
 {% endblock %}

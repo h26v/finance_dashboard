@@ -1,53 +1,110 @@
 <!DOCTYPE html>
-<html lang="en">
+<html class="dark" lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FinanceHub</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>{% block title %}FinanceHub - Quản Lý Tài Chính{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Noto+Sans:wght@400;500;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#1dc962",
+                        "background-light": "#f6f8f7",
+                        "background-dark": "#111714",
+                    },
+                    fontFamily: {
+                        "display": ["Manrope", "Noto Sans", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        .material-symbols-outlined {
+            font-variation-settings:
+                'FILL' 0,
+                'wght' 400,
+                'GRAD' 0,
+                'opsz' 24
+        }
+    </style>
 </head>
 <body>
-    <div class="app-container">
-        <aside class="sidebar">
-            <div class="sidebar-header">
-                <h2>FinanceHub</h2>
-                <span>Personal Finance</span>
-            </div>
-            <nav class="sidebar-nav">
-                <ul>
-                    <li><a href="{{ url_for('main.dashboard') }}">Dashboard</a></li>
-                    <li><a href="{{ url_for('main.accounts') }}">Accounts</a></li>
-                    <li><a href="{{ url_for('main.transactions') }}">Transactions</a></li>
-                    <li><a href="{{ url_for('main.loans') }}">Loans</a></li>
-                    <li><a href="{{ url_for('main.reports') }}">Reports</a></li>
-                </ul>
-            </nav>
-            <div class="sidebar-footer">
-                <div class="user-profile">
-                    <img src="https://i.pravatar.cc/40" alt="User Avatar">
-                    <div>
-                        <strong>Sarah Johnson</strong>
-                        <span>Premium Member</span>
+<div class="relative flex h-auto min-h-screen w-full flex-col bg-background-light dark:bg-background-dark group/design-root overflow-x-hidden font-display">
+    <div class="flex flex-1">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-[#1c2620] p-4 flex flex-col justify-between">
+            <div class="flex flex-col gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-10" style='background-image: url("https://i.pravatar.cc/40?img=10");'></div>
+                    <div class="flex flex-col">
+                        <h1 class="text-white text-base font-medium leading-normal">Người Dùng</h1>
+                        <p class="text-[#9eb7a8] text-sm font-normal leading-normal">user@email.com</p>
                     </div>
                 </div>
+                <div class="flex flex-col gap-2 mt-4">
+                    <a class="flex items-center gap-3 px-3 py-2 text-white hover:bg-[#29382f] rounded-lg transition-colors duration-200 {% if request.endpoint == 'dashboard.index' %}bg-[#232e28]{% endif %}" href="{{ url_for('dashboard.index') }}">
+                        <span class="material-symbols-outlined" {% if request.endpoint == 'dashboard.index' %}style="font-variation-settings: 'FILL' 1;"{% endif %}>dashboard</span>
+                        <p class="text-sm font-medium leading-normal">Tổng quan</p>
+                    </a>
+                    <a class="flex items-center gap-3 px-3 py-2 text-white hover:bg-[#29382f] rounded-lg transition-colors duration-200 {% if request.endpoint and request.endpoint.startswith('tai_khoan') %}bg-[#232e28]{% endif %}" href="{{ url_for('tai_khoan.index') }}">
+                        <span class="material-symbols-outlined" {% if request.endpoint and request.endpoint.startswith('tai_khoan') %}style="font-variation-settings: 'FILL' 1;"{% endif %}>account_balance</span>
+                        <p class="text-sm font-medium leading-normal">Tài khoản</p>
+                    </a>
+                    <a class="flex items-center gap-3 px-3 py-2 text-white hover:bg-[#29382f] rounded-lg transition-colors duration-200 {% if request.endpoint and request.endpoint.startswith('giao_dich') %}bg-[#232e28]{% endif %}" href="{{ url_for('giao_dich.index') }}">
+                        <span class="material-symbols-outlined" {% if request.endpoint and request.endpoint.startswith('giao_dich') %}style="font-variation-settings: 'FILL' 1;"{% endif %}>receipt_long</span>
+                        <p class="text-sm font-medium leading-normal">Giao dịch</p>
+                    </a>
+                    <a class="flex items-center gap-3 px-3 py-2 text-white hover:bg-[#29382f] rounded-lg transition-colors duration-200 {% if request.endpoint and request.endpoint.startswith('khoan_no') %}bg-[#232e28]{% endif %}" href="{{ url_for('khoan_no.index') }}">
+                        <span class="material-symbols-outlined" {% if request.endpoint and request.endpoint.startswith('khoan_no') %}style="font-variation-settings: 'FILL' 1;"{% endif %}>credit_card</span>
+                        <p class="text-sm font-medium leading-normal">Khoản nợ</p>
+                    </a>
+                    <a class="flex items-center gap-3 px-3 py-2 text-white hover:bg-[#29382f] rounded-lg transition-colors duration-200 {% if request.endpoint == 'reports.index_reports' %}bg-[#232e28]{% endif %}" href="{{ url_for('reports.index_reports') }}">
+                        <span class="material-symbols-outlined" {% if request.endpoint == 'reports.index_reports' %}style="font-variation-settings: 'FILL' 1;"{% endif %}>assessment</span>
+                        <p class="text-sm font-medium leading-normal">Báo cáo</p>
+                    </a>
+                </div>
             </div>
+            <button class="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-4 bg-primary text-background-dark text-sm font-bold leading-normal tracking-[0.015em]">
+                <span class="truncate">Đăng xuất</span>
+            </button>
         </aside>
-        <main class="main-content">
+
+        <!-- Main Content -->
+        <main class="flex-1 p-8">
             <!-- Flash Messages -->
             {% with messages = get_flashed_messages(with_categories=true) %}
                 {% if messages %}
-                    <div class="flash-messages">
+                    <div class="mb-6 space-y-2">
                         {% for category, message in messages %}
-                            <div class="alert alert-{{ category }}">{{ message }}</div>
+                            <div class="flex items-center gap-3 px-4 py-3 rounded-lg {% if category == 'success' %}bg-green-500/20 text-green-400{% else %}bg-red-500/20 text-red-400{% endif %}">
+                                <span class="material-symbols-outlined">{{ 'check_circle' if category == 'success' else 'error' }}</span>
+                                <p class="text-sm font-medium">{{ message }}</p>
+                            </div>
                         {% endfor %}
                     </div>
                 {% endif %}
             {% endwith %}
-            
+
             {% block content %}{% endblock %}
         </main>
     </div>
-    <script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+</div>
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endblock %}
 </body>
 </html>
