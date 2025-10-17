@@ -1,0 +1,127 @@
+{% extends "base_layout.html" %}
+
+{% block title %}Lịch Sử Giao Dịch - FinanceHub{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap justify-between items-start gap-4 mb-6">
+    <div class="flex flex-col gap-2">
+        <h1 class="text-white text-4xl font-black leading-tight tracking-[-0.033em]">Lịch sử giao dịch</h1>
+        <p class="text-[#9eb7a8] text-base font-normal leading-normal">Xem, lọc và quản lý tất cả các giao dịch tài chính của bạn.</p>
+    </div>
+    <button onclick="window.location='{{ url_for('giao_dich.create') }}'" class="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-4 bg-primary text-background-dark text-sm font-bold leading-normal tracking-[0.015em] gap-2">
+        <span class="material-symbols-outlined">add</span>
+        <span class="truncate">Thêm giao dịch</span>
+    </button>
+</div>
+
+<!-- Filter Section -->
+<div class="bg-[#1c2620] p-4 rounded-xl shadow-sm mb-6">
+    <form method="GET" action="{{ url_for('giao_dich.index') }}" class="flex flex-wrap items-center gap-4">
+        <div class="relative flex-grow">
+            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[#9eb7a8]">search</span>
+            <input name="search" class="w-full h-10 pl-10 pr-4 rounded-lg bg-[#29382f] border-transparent focus:border-primary focus:ring-primary text-sm text-white placeholder:text-[#9eb7a8]" placeholder="Tìm kiếm theo mô tả..." type="text" value="{{ request.args.get('search', '') }}"/>
+        </div>
+        <div class="flex gap-2 flex-wrap">
+            <select name="account_id" class="h-10 rounded-lg bg-[#29382f] border-transparent text-white px-4 text-sm">
+                <option value="">Tài khoản: Tất cả</option>
+                {% for account in accounts %}
+                <option value="{{ account.id }}" {% if request.args.get('account_id') == account.id|string %}selected{% endif %}>{{ account.name }}</option>
+                {% endfor %}
+            </select>
+            <select name="category_id" class="h-10 rounded-lg bg-[#29382f] border-transparent text-white px-4 text-sm">
+                <option value="">Danh mục: Tất cả</option>
+                {% for category in categories %}
+                <option value="{{ category.id }}" {% if request.args.get('category_id') == category.id|string %}selected{% endif %}>{{ category.name }}</option>
+                {% endfor %}
+            </select>
+            <select name="type" class="h-10 rounded-lg bg-[#29382f] border-transparent text-white px-4 text-sm">
+                <option value="">Loại: Tất cả</option>
+                <option value="income" {% if request.args.get('type') == 'income' %}selected{% endif %}>Thu nhập</option>
+                <option value="expense" {% if request.args.get('type') == 'expense' %}selected{% endif %}>Chi tiêu</option>
+            </select>
+            <button type="submit" class="h-10 px-4 rounded-lg bg-primary text-background-dark text-sm font-bold">Lọc</button>
+            <a href="{{ url_for('giao_dich.index') }}" class="h-10 px-4 rounded-lg bg-primary/20 text-primary text-sm font-bold flex items-center">Xóa bộ lọc</a>
+        </div>
+    </form>
+</div>
+
+<!-- Transactions Table -->
+<div class="overflow-hidden rounded-xl border border-[#3d5245] bg-[#1c2620]">
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left">
+            <thead class="bg-[#29382f]">
+                <tr>
+                    <th class="px-6 py-4 font-medium text-white" scope="col">Ngày</th>
+                    <th class="px-6 py-4 font-medium text-white" scope="col">Mô tả</th>
+                    <th class="px-6 py-4 font-medium text-white" scope="col">Danh mục</th>
+                    <th class="px-6 py-4 font-medium text-white" scope="col">Tài khoản</th>
+                    <th class="px-6 py-4 font-medium text-white text-right" scope="col">Số tiền</th>
+                    <th class="px-6 py-4 font-medium text-white text-center" scope="col">Hành động</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-[#3d5245]">
+                {% for transaction in transactions.items %}
+                <tr>
+                    <td class="px-6 py-4 whitespace-nowrap text-[#9eb7a8]">{{ transaction.date.strftime('%d/%m/%Y') }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap font-medium text-white">{{ transaction.description }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="inline-flex items-center gap-1 rounded-full bg-[#29382f] px-2 py-1 text-xs font-semibold text-white">
+                            <span class="material-symbols-outlined text-xs">label</span>
+                            {{ transaction.category.name }}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-[#9eb7a8]">{{ transaction.account.name }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-right font-medium {% if transaction.type == 'income' %}text-green-400{% else %}text-red-400{% endif %}">
+                        {% if transaction.type == 'income' %}+{% else %}-{% endif %}${{ "%.2f"|format(transaction.amount) }}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-center">
+                        <button onclick="window.location='{{ url_for('giao_dich.edit', id=transaction.id) }}'" class="p-2 text-[#9eb7a8] hover:text-primary">
+                            <span class="material-symbols-outlined">edit</span>
+                        </button>
+                        <form method="POST" action="{{ url_for('giao_dich.delete', id=transaction.id) }}" style="display: inline;" onsubmit="return confirm('Xóa giao dịch này?')">
+                            <button type="submit" class="p-2 text-[#9eb7a8] hover:text-red-400">
+                                <span class="material-symbols-outlined">delete</span>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- Pagination -->
+    {% if transactions.pages > 1 %}
+    <div class="flex items-center justify-between p-4 border-t border-[#3d5245]">
+        <span class="text-sm text-[#9eb7a8]">
+            Hiển thị <span class="font-medium text-white">{{ transactions.items|length }}</span> 
+            trên <span class="font-medium text-white">{{ transactions.total }}</span> giao dịch
+        </span>
+        <div class="inline-flex items-center -space-x-px">
+            {% if transactions.has_prev %}
+            <a href="{{ url_for('giao_dich.index', page=transactions.prev_num, **request.args) }}" class="px-3 py-2 leading-tight text-[#9eb7a8] bg-[#1c2620] border border-[#3d5245] rounded-l-lg hover:bg-[#29382f] hover:text-white">Trước</a>
+            {% endif %}
+            <span class="px-3 py-2 leading-tight text-primary bg-primary/20 border border-primary">{{ transactions.page }}</span>
+            {% if transactions.has_next %}
+            <a href="{{ url_for('giao_dich.index', page=transactions.next_num, **request.args) }}" class="px-3 py-2 leading-tight text-[#9eb7a8] bg-[#1c2620] border border-[#3d5245] rounded-r-lg hover:bg-[#29382f] hover:text-white">Sau</a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Empty State -->
+{% if not transactions.items %}
+<div class="text-center py-20 bg-[#1c2620] rounded-xl shadow-sm mt-6">
+    <div class="flex justify-center mb-4">
+        <span class="material-symbols-outlined text-6xl text-[#9eb7a8]">receipt_long</span>
+    </div>
+    <h3 class="text-xl font-semibold text-white mb-2">Chưa có giao dịch nào</h3>
+    <p class="text-[#9eb7a8] mb-6">Hãy bắt đầu bằng cách thêm giao dịch đầu tiên của bạn!</p>
+    <button onclick="window.location='{{ url_for('giao_dich.create') }}'" class="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-4 bg-primary text-background-dark text-sm font-bold leading-normal tracking-[0.015em] gap-2 mx-auto">
+        <span class="material-symbols-outlined">add</span>
+        <span class="truncate">Thêm giao dịch mới</span>
+    </button>
+</div>
+{% endif %}
+{% endblock %}

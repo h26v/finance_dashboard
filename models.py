@@ -39,6 +39,7 @@ class Transaction(db.Model):
         return f'<Transaction {self.id} - {self.amount}>'
 
 class Loan(db.Model):
+    """KhoanNo - Quản lý khoản vay và cho vay"""
     id = db.Column(db.Integer, primary_key=True)
     type = db.Column(db.String(10), nullable=False) # 'Loan' (vay) or 'Lending' (cho vay)
     person_name = db.Column(db.String(100), nullable=False) # Người cho vay/Người vay
@@ -48,8 +49,55 @@ class Loan(db.Model):
     due_date = db.Column(db.DateTime, nullable=False)
     status = db.Column(db.String(20), nullable=False, default='Active') # 'Active', 'Paid'
     
-    # Bạn có thể thêm một bảng riêng để theo dõi lịch sử trả nợ
-    # payments = db.relationship('LoanPayment', backref='loan', lazy=True)
+    # Relationship với LoanPayment
+    payments = db.relationship('LoanPayment', backref='loan', lazy=True, cascade='all, delete-orphan')
 
     def __repr__(self):
         return f'<{self.type} from/to {self.person_name}>'
+    
+    def calculate_total_with_interest(self):
+        """Tính tổng tiền phải trả bao gồm lãi"""
+        # Tính lãi đơn giản
+        days = (self.due_date - self.loan_date).days
+        years = days / 365.0
+        interest = self.principal_amount * (self.interest_rate / 100) * years
+        return self.principal_amount + interest
+    
+    def calculate_remaining_amount(self):
+        """Tính số tiền còn nợ"""
+        total = self.calculate_total_with_interest()
+        paid = sum(payment.amount for payment in self.payments)
+        return max(0, total - paid)
+
+
+class LoanPayment(db.Model):
+    """ThanhToanKhoanNo - Lịch sử thanh toán khoản nợ"""
+    id = db.Column(db.Integer, primary_key=True)
+    loan_id = db.Column(db.Integer, db.ForeignKey('loan.id'), nullable=False)
+    amount = db.Column(db.Float, nullable=False)
+    payment_date = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    account_id = db.Column(db.Integer, db.ForeignKey('account.id'), nullable=True)  # Tài khoản thanh toán
+    
+    def __repr__(self):
+        return f'<LoanPayment {self.id} - {self.amount}>'
+
+
+class SavingsGoal(db.Model):
+    """MucTieuTietKiem - Mục tiêu tiết kiệm"""
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(100), nullable=False)
+    target_amount = db.Column(db.Float, nullable=False)
+    current_amount = db.Column(db.Float, nullable=False, default=0.0)
+    start_date = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    target_date = db.Column(db.DateTime, nullable=False)
+    account_id = db.Column(db.Integer, db.ForeignKey('account.id'), nullable=True)
+    status = db.Column(db.String(20), nullable=False, default='Active')  # 'Active', 'Completed', 'Cancelled'
+    
+    def __repr__(self):
+        return f'<SavingsGoal {self.name}>'
+    
+    def get_progress_percentage(self):
+        """Tính phần trăm hoàn thành"""
+        if self.target_amount == 0:
+            return 0
+        return min(100, (self.current_amount / self.target_amount) * 100)

@@ -1,102 +1,102 @@
+
 {% extends "layout.html" %}
 
-{% block content %}
-<header class="main-header">
-    <div>
-        <h1>Financial Reports</h1>
-        <p>Comprehensive financial analysis and insights</p>
-    </div>
-</header>
+{% block title %}Báo Cáo & Thống Kê - FinanceHub{% endblock %}
 
-<div class="dashboard-grid">
-    <!-- Monthly Summary -->
-    <div class="card summary-card">
-        <h3>This Month Summary</h3>
-        <div class="summary-stats">
-            <div class="stat-item">
-                <span class="stat-label">Total Income</span>
-                <span class="stat-value positive">${{ "%.2f"|format(monthly_income) }}</span>
-            </div>
-            <div class="stat-item">
-                <span class="stat-label">Total Expenses</span>
-                <span class="stat-value negative">${{ "%.2f"|format(monthly_expenses) }}</span>
-            </div>
-            <div class="stat-item">
-                <span class="stat-label">Net Income</span>
-                <span class="stat-value {% if monthly_income - monthly_expenses >= 0 %}positive{% else %}negative{% endif %}">
-                    ${{ "%.2f"|format(monthly_income - monthly_expenses) }}
-                </span>
-            </div>
+{% block content %}
+<div class="flex flex-col gap-6">
+    <div class="flex flex-col gap-2 mb-2">
+        <h1 class="text-white text-[32px] font-bold leading-tight tracking-[-0.015em]">Báo cáo & Thống kê</h1>
+        <p class="text-[#9eb7a8] text-base font-normal leading-normal">Tổng quan chi tiết về tình hình tài chính của bạn.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="flex flex-col gap-2 rounded-lg p-6 bg-[#1c2620]">
+            <p class="text-base font-medium text-[#9eb7a8]">Tổng thu nhập</p>
+            <p class="text-2xl font-bold text-green-400">{{ "{:,.0f}".format(monthly_income) }} ₫</p>
+        </div>
+        <div class="flex flex-col gap-2 rounded-lg p-6 bg-[#1c2620]">
+            <p class="text-base font-medium text-[#9eb7a8]">Tổng chi tiêu</p>
+            <p class="text-2xl font-bold text-red-400">{{ "{:,.0f}".format(monthly_expenses) }} ₫</p>
+        </div>
+        <div class="flex flex-col gap-2 rounded-lg p-6 bg-[#1c2620]">
+            <p class="text-base font-medium text-[#9eb7a8]">Số dư ròng</p>
+            <p class="text-2xl font-bold {% if monthly_income - monthly_expenses >= 0 %}text-green-400{% else %}text-red-400{% endif %}">
+                {{ "{:,.0f}".format(monthly_income - monthly_expenses) }} ₫
+            </p>
         </div>
     </div>
 
-    <!-- Top Expense Categories -->
-    <div class="card chart-card">
-        <h3>Top Expense Categories</h3>
-        {% if top_categories %}
-            <div class="category-list">
-                {% for category in top_categories %}
-                <div class="category-item">
-                    <span class="category-name">{{ category.name }}</span>
-                    <span class="category-amount">${{ "%.2f"|format(category.total) }}</span>
-                </div>
-                {% endfor %}
-            </div>
-        {% else %}
-            <p class="empty-message">No expense data available</p>
-        {% endif %}
-    </div>
-
-    <!-- Account Balances -->
-    <div class="card accounts-summary">
-        <h3>Account Balances</h3>
-        {% if accounts %}
-            <div class="account-list">
-                {% for account in accounts %}
-                <div class="account-item">
-                    <div class="account-info">
-                        <span class="account-name">{{ account.name }}</span>
-                        <span class="account-type">{{ account.type }}</span>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Top Expense Categories -->
+        <div class="bg-[#1c2620] rounded-lg p-6 flex flex-col gap-4">
+            <h2 class="text-white text-lg font-bold mb-2">Danh mục chi tiêu nhiều nhất</h2>
+            {% if top_categories %}
+                <div class="flex flex-col gap-2">
+                    {% for category in top_categories %}
+                    <div class="flex items-center justify-between">
+                        <span class="text-[#9eb7a8] text-base">{{ category.name }}</span>
+                        <span class="text-red-400 font-bold">{{ "{:,.0f}".format(category.total) }} ₫</span>
                     </div>
-                    <span class="account-balance">${{ "%.2f"|format(account.balance) }}</span>
+                    {% endfor %}
                 </div>
-                {% endfor %}
-            </div>
-        {% else %}
-            <p class="empty-message">No accounts found</p>
-        {% endif %}
+            {% else %}
+                <p class="text-[#9eb7a8]">Không có dữ liệu chi tiêu</p>
+            {% endif %}
+        </div>
+
+        <!-- Account Balances -->
+        <div class="bg-[#1c2620] rounded-lg p-6 flex flex-col gap-4">
+            <h2 class="text-white text-lg font-bold mb-2">Số dư các tài khoản</h2>
+            {% if accounts %}
+                <div class="flex flex-col gap-2">
+                    {% for account in accounts %}
+                    <div class="flex items-center justify-between">
+                        <span class="text-[#9eb7a8] text-base">{{ account.name }} <span class="ml-2 text-xs text-[#6e8b7a]">({{ account.type }})</span></span>
+                        <span class="text-white font-bold">{{ "{:,.0f}".format(account.balance) }} ₫</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-[#9eb7a8]">Không có tài khoản nào</p>
+            {% endif %}
+        </div>
     </div>
 
     <!-- Outstanding Loans -->
-    <div class="card loans-summary">
-        <h3>Outstanding Loans & Lendings</h3>
+    <div class="bg-[#1c2620] rounded-lg p-6 flex flex-col gap-4">
+        <h2 class="text-white text-lg font-bold mb-2">Khoản vay & cho vay còn lại</h2>
         {% if outstanding_loans %}
-            <div class="loan-list">
+            <div class="flex flex-col gap-2">
                 {% for loan in outstanding_loans %}
-                <div class="loan-item">
-                    <div class="loan-info">
-                        <span class="loan-person">{{ loan.person_name }}</span>
-                        <span class="loan-type">{{ loan.type }}</span>
-                        <span class="loan-due">Due: {{ loan.due_date.strftime('%b %d, %Y') }}</span>
+                <div class="flex items-center justify-between">
+                    <div class="flex flex-col">
+                        <span class="text-[#9eb7a8] text-base">{{ loan.person_name }} <span class="ml-2 text-xs text-[#6e8b7a]">({{ loan.type }})</span></span>
+                        <span class="text-xs text-[#9eb7a8]">Đến hạn: {{ loan.due_date.strftime('%d/%m/%Y') }}</span>
                     </div>
-                    <span class="loan-amount">${{ "%.2f"|format(loan.principal_amount) }}</span>
+                    <span class="text-white font-bold">{{ "{:,.0f}".format(loan.principal_amount) }} ₫</span>
                 </div>
                 {% endfor %}
             </div>
         {% else %}
-            <p class="empty-message">No outstanding loans or lendings</p>
+            <p class="text-[#9eb7a8]">Không có khoản vay hoặc cho vay nào</p>
         {% endif %}
     </div>
-</div>
 
-<!-- Quick Actions -->
-<div class="card quick-actions-card">
-    <h3>Quick Actions</h3>
-    <div class="action-buttons">
-        <a href="{{ url_for('main.add_transaction') }}" class="btn btn-primary">Add Transaction</a>
-        <a href="{{ url_for('main.add_account') }}" class="btn btn-secondary">Add Account</a>
-        <a href="{{ url_for('main.add_loan') }}" class="btn btn-secondary">Add Loan/Lending</a>
-        <a href="{{ url_for('main.transfer_money') }}" class="btn btn-secondary">Transfer Money</a>
+    <!-- Quick Actions -->
+    <div class="flex flex-wrap gap-3 mt-2">
+        <a href="{{ url_for('giao_dich.create') }}" class="flex items-center gap-2 px-4 py-2 bg-primary text-background-dark rounded-lg font-medium hover:bg-[#19b555] transition-colors">
+            <span class="material-symbols-outlined">add</span> Thêm giao dịch
+        </a>
+        <a href="{{ url_for('tai_khoan.create') }}" class="flex items-center gap-2 px-4 py-2 bg-[#29382f] text-white rounded-lg font-medium hover:bg-[#3a4a40] transition-colors">
+            <span class="material-symbols-outlined">add</span> Thêm tài khoản
+        </a>
+        <a href="{{ url_for('khoan_no.create') }}" class="flex items-center gap-2 px-4 py-2 bg-[#29382f] text-white rounded-lg font-medium hover:bg-[#3a4a40] transition-colors">
+            <span class="material-symbols-outlined">add</span> Thêm khoản nợ
+        </a>
+        <a href="{{ url_for('tai_khoan.transfer') }}" class="flex items-center gap-2 px-4 py-2 bg-[#29382f] text-white rounded-lg font-medium hover:bg-[#3a4a40] transition-colors">
+            <span class="material-symbols-outlined">swap_horiz</span> Chuyển tiền
+        </a>
     </div>
 </div>
 {% endblock %}
