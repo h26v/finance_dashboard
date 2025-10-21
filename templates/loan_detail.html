@@ -14,7 +14,7 @@
                 {{ details.loan.person_name }} — {{ details.loan.type == 'Loan' and 'Tiền vay' or 'Tiền cho vay' }}
             </p>
         </div>
-        <a href="{{ url_for('khoan_no.index') }}"
+        <a href="{{ url_for('loans.index') }}"
             class="flex items-center justify-center gap-2 px-4 h-10 bg-[#29382f] text-white rounded-lg hover:bg-[#3a4a40] transition-colors">
             <span class="material-symbols-outlined text-base">arrow_back</span>
             <span>Quay lại</span>
@@ -94,7 +94,7 @@
 
 <!-- Modal for Adding Payment -->
 <dialog id="addPaymentModal" class="bg-[#1c2620] text-white rounded-lg p-6 w-full max-w-md backdrop:bg-black/50">
-    <form method="POST" action="{{ url_for('khoan_no.add_payment', loan_id=details.loan.id) }}"
+    <form method="POST" action="{{ url_for('loans.add_payment', loan_id=details.loan.id) }}"
         class="flex flex-col gap-4">
         <h3 class="text-lg font-bold">Thêm thanh toán</h3>
         <div>
