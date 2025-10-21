@@ -99,7 +99,7 @@ class KhoanNoController(BaseController):
                                  datetime = datetime)
         except Exception as e:
             self.flash_error(f'Lỗi: {str(e)}')
-            return self.redirect_to('khoan_no.index')
+            return self.redirect_to('loans.index')
     
     def add_payment(self, loan_id):
         """Thêm thanh toán cho khoản nợ"""
