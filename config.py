@@ -5,7 +5,8 @@ import os
 
 class Config:
     """Base configuration"""
-    SECRET_KEY = os.environ.get('SECRET_KEY') or 'your-secret-key-change-this-in-production'
+    SECRET_KEY = os.environ.get('SECRET_KEY') or 'ditmeUTECTF'
+    LOGIN_DISABLED = False
     
     # Database configuration
     BASE_DIR = os.path.abspath(os.path.dirname(__file__))
@@ -35,6 +36,7 @@ class TestingConfig(Config):
     """Testing configuration"""
     TESTING = True
     SQLALCHEMY_DATABASE_URI = 'sqlite:///:memory:'
+    LOGIN_DISABLED = True
 
 
 # Configuration dictionary

@@ -50,8 +50,14 @@
                 <div class="flex items-center gap-3">
                     <div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-10" style='background-image: url("https://i.pravatar.cc/40?img=10");'></div>
                     <div class="flex flex-col">
-                        <h1 class="text-white text-base font-medium leading-normal">Người Dùng</h1>
-                        <p class="text-[#9eb7a8] text-sm font-normal leading-normal">user@email.com</p>
+                        {% if is_authenticated %}
+                            {% set display_name = current_user_email.split('@')[0] if current_user_email else 'Người dùng' %}
+                            <h1 class="text-white text-base font-medium leading-normal">{{ display_name|title }}</h1>
+                            <p class="text-[#9eb7a8] text-sm font-normal leading-normal">{{ current_user_email }}</p>
+                        {% else %}
+                            <h1 class="text-white text-base font-medium leading-normal">Khách</h1>
+                            <p class="text-[#9eb7a8] text-sm font-normal leading-normal">Vui lòng đăng nhập</p>
+                        {% endif %}
                     </div>
                 </div>
                 <div class="flex flex-col gap-2 mt-4">
@@ -77,9 +83,22 @@
                     </a>
                 </div>
             </div>
-            <button class="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-4 bg-primary text-background-dark text-sm font-bold leading-normal tracking-[0.015em]">
-                <span class="truncate">Đăng xuất</span>
-            </button>
+            {% if is_authenticated %}
+                <form action="{{ url_for('auth.logout') }}" method="post">
+                    <button class="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-4 bg-primary text-background-dark text-sm font-bold leading-normal tracking-[0.015em] w-full" type="submit">
+                        <span class="truncate">Đăng xuất</span>
+                    </button>
+                </form>
+            {% else %}
+                <div class="flex flex-col gap-2">
+                    <a class="flex min-w-[84px] max-w-[480px] items-center justify-center overflow-hidden rounded-lg h-10 px-4 bg-primary text-background-dark text-sm font-bold leading-normal tracking-[0.015em]" href="{{ url_for('auth.login') }}">
+                        <span class="truncate">Đăng nhập</span>
+                    </a>
+                    <a class="flex min-w-[84px] max-w-[480px] items-center justify-center overflow-hidden rounded-lg h-10 px-4 border border-primary text-primary text-sm font-bold leading-normal tracking-[0.015em]" href="{{ url_for('auth.register') }}">
+                        <span class="truncate">Đăng ký</span>
+                    </a>
+                </div>
+            {% endif %}
         </aside>
 
         <!-- Main Content -->
