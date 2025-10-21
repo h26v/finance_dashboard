@@ -85,16 +85,16 @@
 
     <!-- Quick Actions -->
     <div class="flex flex-wrap gap-3 mt-2">
-        <a href="{{ url_for('giao_dich.create') }}" class="flex items-center gap-2 px-4 py-2 bg-primary text-background-dark rounded-lg font-medium hover:bg-[#19b555] transition-colors">
+        <a href="{{ url_for('transactions.create') }}" class="flex items-center gap-2 px-4 py-2 bg-primary text-background-dark rounded-lg font-medium hover:bg-[#19b555] transition-colors">
             <span class="material-symbols-outlined">add</span> Thêm giao dịch
         </a>
-        <a href="{{ url_for('tai_khoan.create') }}" class="flex items-center gap-2 px-4 py-2 bg-[#29382f] text-white rounded-lg font-medium hover:bg-[#3a4a40] transition-colors">
+        <a href="{{ url_for('accounts.create') }}" class="flex items-center gap-2 px-4 py-2 bg-[#29382f] text-white rounded-lg font-medium hover:bg-[#3a4a40] transition-colors">
             <span class="material-symbols-outlined">add</span> Thêm tài khoản
         </a>
-        <a href="{{ url_for('khoan_no.create') }}" class="flex items-center gap-2 px-4 py-2 bg-[#29382f] text-white rounded-lg font-medium hover:bg-[#3a4a40] transition-colors">
+        <a href="{{ url_for('loans.create') }}" class="flex items-center gap-2 px-4 py-2 bg-[#29382f] text-white rounded-lg font-medium hover:bg-[#3a4a40] transition-colors">
             <span class="material-symbols-outlined">add</span> Thêm khoản nợ
         </a>
-        <a href="{{ url_for('tai_khoan.transfer') }}" class="flex items-center gap-2 px-4 py-2 bg-[#29382f] text-white rounded-lg font-medium hover:bg-[#3a4a40] transition-colors">
+        <a href="{{ url_for('accounts.transfer') }}" class="flex items-center gap-2 px-4 py-2 bg-[#29382f] text-white rounded-lg font-medium hover:bg-[#3a4a40] transition-colors">
             <span class="material-symbols-outlined">swap_horiz</span> Chuyển tiền
         </a>
     </div>
