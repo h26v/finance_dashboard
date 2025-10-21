@@ -17,6 +17,10 @@ class Config:
     # Pagination
     TRANSACTIONS_PER_PAGE = 20
     
+    # Loan reminders
+    # Số ngày nhắc trước khi đến hạn thanh toán khoản nợ
+    LOAN_REMINDER_DAYS = int(os.environ.get('LOAN_REMINDER_DAYS', '7'))
+    
     # Application settings
     DEBUG = False
     TESTING = False

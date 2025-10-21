@@ -1,7 +1,7 @@
 """
 Dashboard Controller
 """
-from flask import render_template, flash, redirect, url_for
+from flask import render_template, flash, redirect, url_for, current_app
 from src.application.services import DashboardApplicationService
 from src.models import db, Transaction, Category
 from datetime import datetime, timedelta
@@ -24,6 +24,9 @@ class DashboardController:
         try:
             stats = self._dashboard_service.get_summary_stats()
             recent_transactions = self._dashboard_service.get_recent_transactions(limit=5)
+            # Loan reminders
+            reminder_days = int(current_app.config.get('LOAN_REMINDER_DAYS', 7))
+            loan_reminders = self._dashboard_service.get_loan_reminders(reminder_days)
             
             # Calculate monthly income and expenses
             now = datetime.now()
@@ -53,7 +56,9 @@ class DashboardController:
                 account_count=stats.get('account_count', 0),
                 recent_transactions=recent_transactions,
                 income_vs_expenses_data=income_vs_expenses_data,
-                expense_categories_data=expense_categories_data
+                expense_categories_data=expense_categories_data,
+                loan_reminders=loan_reminders,
+                loan_reminder_days=reminder_days
             )
         except Exception as e:
             flash(f'Error loading dashboard: {str(e)}', 'error')
@@ -67,7 +72,9 @@ class DashboardController:
                 account_count=0,
                 recent_transactions=[],
                 income_vs_expenses_data={'labels': [], 'income': [], 'expenses': []},
-                expense_categories_data={'labels': [], 'data': []}
+                expense_categories_data={'labels': [], 'data': []},
+                loan_reminders={'overdue': [], 'due_soon': []},
+                loan_reminder_days=int(current_app.config.get('LOAN_REMINDER_DAYS', 7))
             )
     
     def _get_income_vs_expenses_chart_data(self, period='30'):

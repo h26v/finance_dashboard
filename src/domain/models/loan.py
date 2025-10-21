@@ -3,6 +3,7 @@ Loan Entity - Rich Domain Model for loans
 """
 from typing import Optional, List
 from datetime import datetime
+from decimal import Decimal
 from ..value_objects import Money, InterestRate, LoanType, LoanStatus
 from ..exceptions import (
     InvalidAmountError,
@@ -133,16 +134,16 @@ class Loan:
         """
         if self._interest_rate.is_zero():
             return Money.zero()
-        
-        # Tính số ngày
+
+        # Tính số ngày và quy đổi sang năm (Decimal để giữ chính xác)
         days = (self._due_date - self._loan_date).days
-        years = days / 365.0
-        
+        years = Decimal(days) / Decimal('365')
+
         # Tính lãi
         interest = self._principal_amount.multiply(
             self._interest_rate.as_decimal * years
         )
-        
+
         return interest
     
     def calculate_total_with_interest(self) -> Money:
