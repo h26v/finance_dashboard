@@ -90,19 +90,16 @@ class KhoanNoController(BaseController):
     def detail(self, loan_id):
         """Xem chi tiết khoản nợ và lịch sử thanh toán"""
         try:
-            from src.models import Account
-            
             details = KhoanNoService.get_loan_details(loan_id)
             payments = ThanhToanKhoanNoService.get_payments_by_loan(loan_id)
-            accounts = Account.query.all()  # Lấy tất cả tài khoản
             
             return render_template('loan_detail.html', 
                                  details=details,
                                  payments=payments,
-                                 accounts=accounts)
+                                 datetime = datetime)
         except Exception as e:
             self.flash_error(f'Lỗi: {str(e)}')
-            return self.redirect_to('loans.index')
+            return self.redirect_to('khoan_no.index')
     
     def add_payment(self, loan_id):
         """Thêm thanh toán cho khoản nợ"""
