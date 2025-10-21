@@ -103,12 +103,12 @@
                 </div>
                 <div class="flex gap-2">
                     {% if transactions.has_prev %}
-                        <a href="{{ url_for('transactions.index', page=transactions.prev_num, **request.args) }}" class="px-4 py-2 rounded-lg bg-[#29382f] text-white hover:bg-[#3a4a40] transition-colors">
+                        <a href="{{ url_for('transactions.index', page=transactions.prev_num, search=request.args.get('search', ''), account=request.args.get('account', ''), category=request.args.get('category', ''), type=request.args.get('type', '')) }}" class="px-4 py-2 rounded-lg bg-[#29382f] text-white hover:bg-[#3a4a40] transition-colors">
                             ← Trước
                         </a>
                     {% endif %}
                     {% if transactions.has_next %}
-                        <a href="{{ url_for('transactions.index', page=transactions.next_num, **request.args) }}" class="px-4 py-2 rounded-lg bg-[#29382f] text-white hover:bg-[#3a4a40] transition-colors">
+                        <a href="{{ url_for('transactions.index', page=transactions.next_num, search=request.args.get('search', ''), account=request.args.get('account', ''), category=request.args.get('category', ''), type=request.args.get('type', '')) }}" class="px-4 py-2 rounded-lg bg-[#29382f] text-white hover:bg-[#3a4a40] transition-colors">
                             Sau →
                         </a>
                     {% endif %}
