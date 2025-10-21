@@ -7,7 +7,7 @@
     <!-- Header with Add Button -->
     <div class="flex items-center justify-between">
         <h1 class="text-white text-[32px] font-bold leading-tight tracking-[-0.015em]">Lịch sử giao dịch</h1>
-        <a href="{{ url_for('giao_dich.create') }}" class="flex min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-4 bg-primary text-background-dark text-sm font-bold leading-normal tracking-[0.015em] hover:bg-[#19b555] transition-colors">
+        <a href="{{ url_for('transactions.create') }}" class="flex min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-4 bg-primary text-background-dark text-sm font-bold leading-normal tracking-[0.015em] hover:bg-[#19b555] transition-colors">
             <span class="material-symbols-outlined mr-2">add</span>
             <span class="truncate">Thêm giao dịch</span>
         </a>
@@ -40,7 +40,7 @@
             <button type="submit" class="h-10 px-4 rounded-lg bg-primary text-background-dark font-bold hover:bg-[#19b555] transition-colors">
                 Lọc
             </button>
-            <a href="{{ url_for('giao_dich.index') }}" class="h-10 px-4 rounded-lg bg-[#29382f] text-white font-bold hover:bg-[#3a4a40] transition-colors flex items-center">
+            <a href="{{ url_for('transactions.index') }}" class="h-10 px-4 rounded-lg bg-[#29382f] text-white font-bold hover:bg-[#3a4a40] transition-colors flex items-center">
                 Xóa
             </a>
         </form>
@@ -79,10 +79,10 @@
                             </td>
                             <td class="px-4 py-3">
                                 <div class="flex items-center justify-center gap-2">
-                                    <a href="{{ url_for('giao_dich.edit', transaction_id=transaction.id) }}" class="flex items-center justify-center w-8 h-8 rounded bg-[#29382f] text-white hover:bg-[#3a4a40] transition-colors">
+                                    <a href="{{ url_for('transactions.edit', transaction_id=transaction.id) }}" class="flex items-center justify-center w-8 h-8 rounded bg-[#29382f] text-white hover:bg-[#3a4a40] transition-colors">
                                         <span class="material-symbols-outlined text-base">edit</span>
                                     </a>
-                                    <form action="{{ url_for('giao_dich.delete', transaction_id=transaction.id) }}" method="POST" onsubmit="return confirm('Bạn có chắc muốn xóa giao dịch này?')">
+                                    <form action="{{ url_for('transactions.delete', transaction_id=transaction.id) }}" method="POST" onsubmit="return confirm('Bạn có chắc muốn xóa giao dịch này?')">
                                         <button type="submit" class="flex items-center justify-center w-8 h-8 rounded bg-red-500/20 text-red-400 hover:bg-red-500/30 transition-colors">
                                             <span class="material-symbols-outlined text-base">delete</span>
                                         </button>
@@ -103,12 +103,12 @@
                 </div>
                 <div class="flex gap-2">
                     {% if transactions.has_prev %}
-                        <a href="{{ url_for('giao_dich.index', page=transactions.prev_num, **request.args) }}" class="px-4 py-2 rounded-lg bg-[#29382f] text-white hover:bg-[#3a4a40] transition-colors">
+                        <a href="{{ url_for('transactions.index', page=transactions.prev_num, **request.args) }}" class="px-4 py-2 rounded-lg bg-[#29382f] text-white hover:bg-[#3a4a40] transition-colors">
                             ← Trước
                         </a>
                     {% endif %}
                     {% if transactions.has_next %}
-                        <a href="{{ url_for('giao_dich.index', page=transactions.next_num, **request.args) }}" class="px-4 py-2 rounded-lg bg-[#29382f] text-white hover:bg-[#3a4a40] transition-colors">
+                        <a href="{{ url_for('transactions.index', page=transactions.next_num, **request.args) }}" class="px-4 py-2 rounded-lg bg-[#29382f] text-white hover:bg-[#3a4a40] transition-colors">
                             Sau →
                         </a>
                     {% endif %}
@@ -121,7 +121,7 @@
                 <div class="text-center">
                     <p class="text-white text-lg font-medium mb-2">Chưa có giao dịch nào</p>
                     <p class="text-[#9eb7a8] text-sm mb-4">Thêm giao dịch đầu tiên để bắt đầu theo dõi tài chính</p>
-                    <a href="{{ url_for('giao_dich.create') }}" class="inline-flex items-center gap-2 px-4 py-2 bg-primary text-background-dark rounded-lg font-medium hover:bg-[#19b555] transition-colors">
+                    <a href="{{ url_for('transactions.create') }}" class="inline-flex items-center gap-2 px-4 py-2 bg-primary text-background-dark rounded-lg font-medium hover:bg-[#19b555] transition-colors">
                         <span class="material-symbols-outlined">add</span>
                         <span>Thêm giao dịch</span>
                     </a>

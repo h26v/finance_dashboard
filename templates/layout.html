@@ -59,20 +59,20 @@
                         <span class="material-symbols-outlined" {% if request.endpoint == 'dashboard.index' %}style="font-variation-settings: 'FILL' 1;"{% endif %}>dashboard</span>
                         <p class="text-sm font-medium leading-normal">Tổng quan</p>
                     </a>
-                    <a class="flex items-center gap-3 px-3 py-2 text-white hover:bg-[#29382f] rounded-lg transition-colors duration-200 {% if request.endpoint and request.endpoint.startswith('tai_khoan') %}bg-[#232e28]{% endif %}" href="{{ url_for('tai_khoan.index') }}">
-                        <span class="material-symbols-outlined" {% if request.endpoint and request.endpoint.startswith('tai_khoan') %}style="font-variation-settings: 'FILL' 1;"{% endif %}>account_balance</span>
+                    <a class="flex items-center gap-3 px-3 py-2 text-white hover:bg-[#29382f] rounded-lg transition-colors duration-200 {% if request.endpoint and request.endpoint.startswith('accounts') %}bg-[#232e28]{% endif %}" href="{{ url_for('accounts.index') }}">
+                        <span class="material-symbols-outlined" {% if request.endpoint and request.endpoint.startswith('accounts') %}style="font-variation-settings: 'FILL' 1;"{% endif %}>account_balance</span>
                         <p class="text-sm font-medium leading-normal">Tài khoản</p>
                     </a>
-                    <a class="flex items-center gap-3 px-3 py-2 text-white hover:bg-[#29382f] rounded-lg transition-colors duration-200 {% if request.endpoint and request.endpoint.startswith('giao_dich') %}bg-[#232e28]{% endif %}" href="{{ url_for('giao_dich.index') }}">
-                        <span class="material-symbols-outlined" {% if request.endpoint and request.endpoint.startswith('giao_dich') %}style="font-variation-settings: 'FILL' 1;"{% endif %}>receipt_long</span>
+                    <a class="flex items-center gap-3 px-3 py-2 text-white hover:bg-[#29382f] rounded-lg transition-colors duration-200 {% if request.endpoint and request.endpoint.startswith('transactions') %}bg-[#232e28]{% endif %}" href="{{ url_for('transactions.index') }}">
+                        <span class="material-symbols-outlined" {% if request.endpoint and request.endpoint.startswith('transactions') %}style="font-variation-settings: 'FILL' 1;"{% endif %}>receipt_long</span>
                         <p class="text-sm font-medium leading-normal">Giao dịch</p>
                     </a>
-                    <a class="flex items-center gap-3 px-3 py-2 text-white hover:bg-[#29382f] rounded-lg transition-colors duration-200 {% if request.endpoint and request.endpoint.startswith('khoan_no') %}bg-[#232e28]{% endif %}" href="{{ url_for('khoan_no.index') }}">
-                        <span class="material-symbols-outlined" {% if request.endpoint and request.endpoint.startswith('khoan_no') %}style="font-variation-settings: 'FILL' 1;"{% endif %}>credit_card</span>
+                    <a class="flex items-center gap-3 px-3 py-2 text-white hover:bg-[#29382f] rounded-lg transition-colors duration-200 {% if request.endpoint and request.endpoint.startswith('loans') %}bg-[#232e28]{% endif %}" href="{{ url_for('loans.index') }}">
+                        <span class="material-symbols-outlined" {% if request.endpoint and request.endpoint.startswith('loans') %}style="font-variation-settings: 'FILL' 1;"{% endif %}>credit_card</span>
                         <p class="text-sm font-medium leading-normal">Khoản nợ</p>
                     </a>
-                    <a class="flex items-center gap-3 px-3 py-2 text-white hover:bg-[#29382f] rounded-lg transition-colors duration-200 {% if request.endpoint == 'reports.index_reports' %}bg-[#232e28]{% endif %}" href="{{ url_for('reports.index_reports') }}">
-                        <span class="material-symbols-outlined" {% if request.endpoint == 'reports.index_reports' %}style="font-variation-settings: 'FILL' 1;"{% endif %}>assessment</span>
+                    <a class="flex items-center gap-3 px-3 py-2 text-white hover:bg-[#29382f] rounded-lg transition-colors duration-200 {% if request.endpoint and request.endpoint.startswith('reports') %}bg-[#232e28]{% endif %}" href="{{ url_for('reports.index') }}">
+                        <span class="material-symbols-outlined" {% if request.endpoint and request.endpoint.startswith('reports') %}style="font-variation-settings: 'FILL' 1;"{% endif %}>assessment</span>
                         <p class="text-sm font-medium leading-normal">Báo cáo</p>
                     </a>
                 </div>
