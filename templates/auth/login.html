@@ -1,0 +1,35 @@
+{% extends 'auth/layout.html' %}
+
+{% block title %}Đăng nhập - FinanceHub{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+        <h1 class="text-2xl font-extrabold">Chào mừng trở lại 👋</h1>
+        <p class="mt-1 text-sm text-[#9eb7a8]">Đăng nhập để tiếp tục quản lý tài chính của bạn.</p>
+    </div>
+
+    <form method="post" class="space-y-4">
+        <div>
+            <label class="mb-2 block text-sm font-medium" for="email">Email</label>
+            <div class="relative">
+                <span class="material-symbols-outlined pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#9eb7a8]">mail</span>
+                <input class="w-full rounded-lg border border-white/10 bg-[#111714] pl-10 pr-3 py-2 text-sm focus:border-primary focus:outline-none placeholder:text-[#7b8e84]" id="email" name="email" placeholder="user@email.com" type="email" value="{{ email | default('') }}" required />
+            </div>
+        </div>
+
+        <div>
+            <label class="mb-2 block text-sm font-medium" for="password">Mật khẩu</label>
+            <div class="relative">
+                <span class="material-symbols-outlined pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#9eb7a8]">lock</span>
+                <input class="w-full rounded-lg border border-white/10 bg-[#111714] pl-10 pr-3 py-2 text-sm focus:border-primary focus:outline-none placeholder:text-[#7b8e84]" id="password" name="password" placeholder="••••••" type="password" required />
+            </div>
+        </div>
+
+        <button class="w-full rounded-lg bg-primary px-4 py-2 text-sm font-bold text-[#111714] transition hover:opacity-90" type="submit">Đăng nhập</button>
+    </form>
+
+    <p class="mt-6 text-center text-sm text-[#9eb7a8]">
+        Chưa có tài khoản?
+        <a class="font-semibold text-primary hover:underline" href="{{ url_for('auth.register') }}">Đăng ký ngay</a>
+    </p>
+{% endblock %}

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html class="dark" lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>{% block title %}FinanceHub - Xác thực{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Noto+Sans:wght@400;500;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#1dc962",
+                        "background-light": "#f6f8f7",
+                        "background-dark": "#111714",
+                    },
+                    fontFamily: {
+                        display: ["Manrope", "Noto Sans", "sans-serif"],
+                    },
+                    borderRadius: {
+                        DEFAULT: "0.25rem",
+                        lg: "0.5rem",
+                        xl: "0.75rem",
+                        full: "9999px",
+                    },
+                },
+            },
+        };
+    </script>
+    <style>
+        .material-symbols-outlined {
+            font-variation-settings:
+                'FILL' 0,
+                'wght' 400,
+                'GRAD' 0,
+                'opsz' 24
+        }
+    </style>
+    {% block head_extra %}{% endblock %}
+    </head>
+<body class="min-h-screen bg-background-dark text-white font-display">
+    <div class="relative flex min-h-screen items-center justify-center px-4 py-12">
+        <!-- Background accent -->
+        <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden">
+            <div class="absolute -left-24 -top-24 h-64 w-64 rounded-full bg-primary/10 blur-3xl"></div>
+            <div class="absolute -right-24 -bottom-24 h-64 w-64 rounded-full bg-primary/10 blur-3xl"></div>
+        </div>
+
+        <div class="relative mx-auto w-full max-w-5xl grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Brand panel -->
+            <div class="hidden md:flex flex-col justify-between rounded-2xl bg-[#1c2620] p-8">
+                <div>
+                    <div class="mb-6 inline-flex items-center gap-3 rounded-full bg-primary/10 px-3 py-1 text-primary text-xs font-semibold">
+                        <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1;">verified</span>
+                        Bảo mật & riêng tư
+                    </div>
+                    <h2 class="text-3xl font-extrabold leading-tight">FinanceHub</h2>
+                    <p class="mt-2 text-sm text-[#9eb7a8]">Chào mừng bạn đến với FinanceHub.</p>
+                </div>
+                <div class="mt-12 grid grid-cols-2 gap-3">
+                    <div class="rounded-xl border border-white/10 p-4">
+                        <div class="text-2xl font-extrabold">100%</div>
+                        <div class="mt-1 text-xs text-[#9eb7a8]">Secure</div>
+                    </div>
+                    <div class="rounded-xl border border-white/10 p-4">
+                        <div class="text-2xl font-extrabold">Dark</div>
+                        <div class="mt-1 text-xs text-[#9eb7a8]">Theme</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Auth card -->
+            <div class="w-full rounded-2xl bg-[#1c2620] p-8 shadow-xl border border-white/5">
+                <div class="mb-6 flex items-center justify-between">
+                    <a href="{{ url_for('auth.login') }}" class="inline-flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary" style="font-variation-settings:'FILL' 1;">account_balance_wallet</span>
+                        <span class="text-lg font-extrabold">FinanceHub</span>
+                    </a>
+                </div>
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        <div class="mb-6 space-y-2">
+                            {% for category, message in messages %}
+                                <div class="flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium {% if category == 'success' %}bg-green-500/20 text-green-400{% else %}bg-red-500/20 text-red-400{% endif %}">
+                                    <span class="material-symbols-outlined">{{ 'check_circle' if category == 'success' else 'error' }}</span>
+                                    <span>{{ message }}</span>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+
+                {% block content %}{% endblock %}
+            </div>
+        </div>
+    </div>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

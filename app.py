@@ -4,7 +4,7 @@ Application Factory - NEW Architecture với Clean Architecture + DDD
 Đây là file app.py MỚI sử dụng kiến trúc đã refactor.
 File này demo cách wire tất cả components lại với nhau.
 """
-from flask import Flask, render_template
+from flask import Flask, jsonify, redirect, render_template, request, session, url_for
 from src.models import db  # USE OLD DB - features are using this!
 from src.infrastructure.di import init_container, get_container
 from config import config
@@ -45,6 +45,10 @@ def create_app(config_name='development'):
     
     # === 5. ERROR HANDLERS ===
     register_error_handlers(app)
+
+    # === 6. CONTEXT PROCESSORS & REQUEST HOOKS ===
+    register_context_processors(app)
+    register_request_hooks(app)
     
     return app
 
@@ -64,6 +68,8 @@ def seed_database_if_empty(container):
             print("Database empty, seeding sample data...")
             seed_sample_data(container)
             print("Seeding completed!")
+
+        ensure_default_admin_user()
     except Exception as e:
         print(f"Error seeding data: {e}")
 
@@ -120,6 +126,31 @@ def seed_sample_data(container):
     print(f"Created {len(categories_data)} categories")
 
 
+def ensure_default_admin_user():
+    """Đảm bảo có tài khoản quản trị mặc định"""
+    from src.models import User
+
+    if User.query.first():
+        return
+
+    default_email = 'admin@example.com'
+    default_password = 'admin123'
+
+    user = User(email=default_email)
+    user.set_password(default_password)
+    db.session.add(user)
+
+    try:
+        db.session.commit()
+        print(
+            "Created default admin user -> "
+            f"{default_email} / {default_password}"
+        )
+    except Exception as exc:  # pylint: disable=broad-except
+        db.session.rollback()
+        print(f"Error creating default admin user: {exc}")
+
+
 def register_blueprints(app):
     """
     Register all blueprints (routes).
@@ -129,12 +160,14 @@ def register_blueprints(app):
     """
     # Import blueprints
     from src.presentation.web.routes.account_routes import accounts_bp
+    from src.presentation.web.routes.auth_routes import auth_bp
     from src.presentation.web.routes.dashboard_routes import dashboard_bp
     from src.presentation.web.routes.transaction_routes import transactions_bp
     from src.presentation.web.routes.report_routes import reports_bp
     from src.features.loans.routes import loans_bp
     
     # Register
+    app.register_blueprint(auth_bp, url_prefix='/auth')
     app.register_blueprint(dashboard_bp, url_prefix='/')
     app.register_blueprint(accounts_bp, url_prefix='/accounts')
     app.register_blueprint(transactions_bp, url_prefix='/transactions')
@@ -142,6 +175,7 @@ def register_blueprints(app):
     app.register_blueprint(loans_bp, url_prefix='/loans')
     
     print("Blueprints registered:")
+    print("  - Auth: /auth")
     print("  - Dashboard: /")
     print("  - Accounts: /accounts")
     print("  - Transactions: /transactions")
@@ -188,6 +222,50 @@ def register_error_handlers(app):
             error_message="Internal server error",
             error_type="500 Internal Server Error"
         ), 500
+
+
+def register_context_processors(app):
+    """Inject authentication context into templates"""
+
+    @app.context_processor
+    def inject_user_context():
+        return {
+            'is_authenticated': bool(session.get('user_id')),
+            'current_user_email': session.get('user_email')
+        }
+
+
+def register_request_hooks(app):
+    """Global request hooks for authentication"""
+
+    @app.before_request
+    def require_login():
+        if app.config.get('LOGIN_DISABLED'):
+            return
+
+        endpoint = request.endpoint
+
+        if not endpoint:
+            return
+
+        if endpoint in {'auth.login', 'auth.register'}:
+            return
+
+        if endpoint.startswith('static'):
+            return
+
+        if session.get('user_id'):
+            return
+
+        wants_json = (
+            request.accept_mimetypes.best == 'application/json'
+            or request.path.startswith('/api/')
+        )
+
+        if wants_json:
+            return jsonify({'message': 'Unauthorized'}), 401
+
+        return redirect(url_for('auth.login'))
 
 
 # === EXAMPLE ROUTES (Temporary - should be in blueprints) ===
