@@ -3,6 +3,8 @@ Base Service - Abstract base class cho tất cả services
 """
 from abc import ABC, abstractmethod
 from src.models import db
+from flask import session
+from werkzeug.exceptions import NotFound
 
 
 class BaseService(ABC):
@@ -18,14 +20,33 @@ class BaseService(ABC):
         """Lấy tất cả records"""
         if cls.model is None:
             raise NotImplementedError("Subclass must define 'model' attribute")
-        return cls.model.query.all()
+        query = cls.model.query
+        # Nếu bảng có cột user_id thì lọc theo người dùng hiện tại
+        if hasattr(cls.model, 'user_id'):
+            uid = session.get('user_id')
+            if uid is not None:
+                query = query.filter(cls.model.user_id == uid)
+            else:
+                # Chưa đăng nhập → trả rỗng để tránh lộ dữ liệu
+                return []
+        return query.all()
     
     @classmethod
     def get_by_id(cls, id):
         """Lấy record theo ID"""
         if cls.model is None:
             raise NotImplementedError("Subclass must define 'model' attribute")
-        return cls.model.query.get_or_404(id)
+        query = cls.model.query.filter_by(id=id)
+        if hasattr(cls.model, 'user_id'):
+            uid = session.get('user_id')
+            if uid is not None:
+                query = query.filter(cls.model.user_id == uid)
+            else:
+                raise NotFound()
+        instance = query.first()
+        if not instance:
+            raise NotFound()
+        return instance
     
     @classmethod
     def create(cls, **kwargs):
@@ -33,6 +54,11 @@ class BaseService(ABC):
         if cls.model is None:
             raise NotImplementedError("Subclass must define 'model' attribute")
         
+        # Gán user_id nếu model hỗ trợ
+        if hasattr(cls.model, 'user_id'):
+            uid = session.get('user_id')
+            if uid is not None:
+                kwargs.setdefault('user_id', uid)
         instance = cls.model(**kwargs)
         db.session.add(instance)
         db.session.commit()

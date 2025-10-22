@@ -118,8 +118,15 @@ class DashboardApplicationService:
         else:
             # Fallback path: use legacy SQLAlchemy models where current UI writes data
             try:
+                from flask import session  # import here to avoid circulars in some contexts
                 from src.models import Loan as LegacyLoan, db as legacy_db  # noqa: WPS433
-                legacy_loans = LegacyLoan.query.filter(LegacyLoan.status == 'Active').all()
+                uid = session.get('user_id')
+                if uid is None:
+                    return {'overdue': [], 'due_soon': []}
+                legacy_loans = LegacyLoan.query.filter(
+                    LegacyLoan.status == 'Active',
+                    LegacyLoan.user_id == uid
+                ).all()
                 for l in legacy_loans:
                     remaining_float = l.calculate_remaining_amount()
                     if remaining_float <= 0:

@@ -2,6 +2,7 @@
 Account Repository Implementation với SQLAlchemy
 """
 from typing import Optional, List
+from flask import session
 from sqlalchemy.orm import Session
 
 from src.domain.repositories import IAccountRepository
@@ -32,7 +33,11 @@ class AccountRepositoryImpl(IAccountRepository):
     
     def find_by_id(self, account_id: int) -> Optional[Account]:
         """Tìm account theo ID"""
-        orm_account = self._session.query(AccountORM).filter_by(id=account_id).first()
+        uid = session.get('user_id')
+        query = self._session.query(AccountORM).filter_by(id=account_id)
+        if uid is not None:
+            query = query.filter(AccountORM.user_id == uid)
+        orm_account = query.first()
         
         if orm_account is None:
             return None
@@ -41,14 +46,20 @@ class AccountRepositoryImpl(IAccountRepository):
     
     def find_all(self) -> List[Account]:
         """Lấy tất cả accounts"""
-        orm_accounts = self._session.query(AccountORM).all()
+        uid = session.get('user_id')
+        query = self._session.query(AccountORM)
+        if uid is not None:
+            query = query.filter(AccountORM.user_id == uid)
+        orm_accounts = query.all()
         return [self._mapper.to_domain(orm) for orm in orm_accounts]
     
     def find_by_type(self, account_type: AccountType) -> List[Account]:
         """Tìm accounts theo loại"""
-        orm_accounts = self._session.query(AccountORM).filter_by(
-            type=account_type.value
-        ).all()
+        uid = session.get('user_id')
+        query = self._session.query(AccountORM).filter_by(type=account_type.value)
+        if uid is not None:
+            query = query.filter(AccountORM.user_id == uid)
+        orm_accounts = query.all()
         
         return [self._mapper.to_domain(orm) for orm in orm_accounts]
     
@@ -62,6 +73,9 @@ class AccountRepositoryImpl(IAccountRepository):
         if account.id is None:
             # Insert new
             orm_account = self._mapper.to_orm(account)
+            uid = session.get('user_id')
+            if uid is not None:
+                orm_account.user_id = uid
             self._session.add(orm_account)
             self._session.flush()  # Get ID
             
@@ -96,10 +110,18 @@ class AccountRepositoryImpl(IAccountRepository):
     
     def exists(self, account_id: int) -> bool:
         """Kiểm tra account có tồn tại không"""
-        count = self._session.query(AccountORM).filter_by(id=account_id).count()
+        uid = session.get('user_id')
+        query = self._session.query(AccountORM).filter_by(id=account_id)
+        if uid is not None:
+            query = query.filter(AccountORM.user_id == uid)
+        count = query.count()
         return count > 0
     
     def count(self) -> int:
         """Đếm số lượng accounts"""
-        return self._session.query(AccountORM).count()
+        uid = session.get('user_id')
+        query = self._session.query(AccountORM)
+        if uid is not None:
+            query = query.filter(AccountORM.user_id == uid)
+        return query.count()
 

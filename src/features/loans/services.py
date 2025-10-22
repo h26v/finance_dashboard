@@ -2,6 +2,7 @@
 KhoanNo Services - Business logic cho quản lý khoản vay/cho vay
 """
 from src.models import db, Loan, LoanPayment
+from flask import session
 from src.features.base import BaseService, BaseValidator
 from datetime import datetime
 
@@ -14,12 +15,24 @@ class KhoanNoService(BaseService):
     @classmethod
     def get_by_type(cls, loan_type):
         """Lấy danh sách khoản nợ theo loại"""
-        return Loan.query.filter(Loan.type == loan_type).all()
+        uid = session.get('user_id')
+        query = Loan.query.filter(Loan.type == loan_type)
+        if uid is not None:
+            query = query.filter(Loan.user_id == uid)
+        else:
+            return []
+        return query.all()
     
     @classmethod
     def get_active_loans(cls):
         """Lấy danh sách khoản nợ đang hoạt động"""
-        return Loan.query.filter(Loan.status == 'Active').all()
+        uid = session.get('user_id')
+        query = Loan.query.filter(Loan.status == 'Active')
+        if uid is not None:
+            query = query.filter(Loan.user_id == uid)
+        else:
+            return []
+        return query.all()
     
     @classmethod
     def create_loan(cls, loan_type, person_name, principal_amount, 
@@ -44,7 +57,8 @@ class KhoanNoService(BaseService):
             interest_rate=interest_rate,
             loan_date=loan_date,
             due_date=due_date,
-            status='Active'
+            status='Active',
+            user_id=session.get('user_id')
         )
         
         db.session.add(loan)
@@ -112,27 +126,29 @@ class ThanhToanKhoanNoService(BaseService):
         if amount <= 0:
             raise ValueError('Số tiền thanh toán phải lớn hơn 0')
         
-        loan = Loan.query.get_or_404(loan_id)
+        uid = session.get('user_id')
+        loan = Loan.query.filter(Loan.id == loan_id, Loan.user_id == uid).first_or_404()
         remaining = loan.calculate_remaining_amount()
         
-        if amount - remaining < 0:
-            # Nếu bằng nhau (với sai số nhỏ do float) thì vẫn cho phép
-            if abs(amount - remaining) < 0.01:
-                amount = remaining
-            else:
-                raise ValueError(f'Số tiền thanh toán vượt quá số nợ còn lại ({remaining:,.0f})')
+        
+        if abs(amount - remaining) < 0.5:
+            amount = remaining
+        if amount > remaining:
+            raise ValueError(f'Số tiền thanh toán vượt quá số nợ còn lại ({remaining:,.0f})')
+        
         
         payment = LoanPayment(
             loan_id=loan_id,
             amount=amount,
             payment_date=payment_date,
-            account_id=account_id
+            account_id=account_id,
+            user_id=uid
         )
         
         db.session.add(payment)
         
         # Cập nhật trạng thái nếu đã trả hết
-        if amount >= remaining:
+        if abs(amount - remaining) < 0.5:
             loan.status = 'Paid'
         
         db.session.commit()
@@ -141,7 +157,8 @@ class ThanhToanKhoanNoService(BaseService):
     @classmethod
     def get_payments_by_loan(cls, loan_id):
         """Lấy danh sách thanh toán của một khoản nợ"""
-        return LoanPayment.query.filter_by(loan_id=loan_id).order_by(LoanPayment.payment_date.desc()).all()
+        uid = session.get('user_id')
+        return LoanPayment.query.filter(LoanPayment.loan_id == loan_id, LoanPayment.user_id == uid).order_by(LoanPayment.payment_date.desc()).all()
 
 
 class KhoanNoValidator(BaseValidator):

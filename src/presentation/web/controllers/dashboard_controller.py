@@ -1,7 +1,7 @@
 """
 Dashboard Controller
 """
-from flask import render_template, flash, redirect, url_for, current_app
+from flask import render_template, flash, redirect, url_for, current_app, session
 from src.application.services import DashboardApplicationService
 from src.models import db, Transaction, Category
 from datetime import datetime, timedelta
@@ -32,13 +32,16 @@ class DashboardController:
             now = datetime.now()
             start_of_month = datetime(now.year, now.month, 1)
             
+            uid = session.get('user_id')
             income_this_month = db.session.query(func.sum(Transaction.amount)).filter(
                 Transaction.type == 'Income',
+                Transaction.user_id == uid,
                 Transaction.date >= start_of_month
             ).scalar() or 0
             
             expenses_this_month = db.session.query(func.sum(Transaction.amount)).filter(
                 Transaction.type == 'Expense',
+                Transaction.user_id == uid,
                 Transaction.date >= start_of_month
             ).scalar() or 0
             
@@ -105,6 +108,7 @@ class DashboardController:
                 start_date = now - timedelta(days=days-1)
             
             # Lấy dữ liệu theo ngày
+            uid = session.get('user_id')
             for i in range(days-1, -1, -1):
                 date = now - timedelta(days=i)
                 date_start = datetime(date.year, date.month, date.day)
@@ -129,6 +133,7 @@ class DashboardController:
                 # Income
                 income = db.session.query(func.sum(Transaction.amount)).filter(
                     Transaction.type == 'Income',
+                    Transaction.user_id == uid,
                     Transaction.date >= date_start,
                     Transaction.date < date_end
                 ).scalar() or 0
@@ -137,6 +142,7 @@ class DashboardController:
                 # Expenses
                 expense = db.session.query(func.sum(Transaction.amount)).filter(
                     Transaction.type == 'Expense',
+                    Transaction.user_id == uid,
                     Transaction.date >= date_start,
                     Transaction.date < date_end
                 ).scalar() or 0
@@ -160,6 +166,7 @@ class DashboardController:
             start_of_month = datetime(now.year, now.month, 1)
             
             # Query chi tiêu theo danh mục
+            uid = session.get('user_id')
             results = db.session.query(
                 Category.name,
                 func.sum(Transaction.amount)
@@ -167,6 +174,7 @@ class DashboardController:
                 Transaction, Transaction.category_id == Category.id
             ).filter(
                 Transaction.type == 'Expense',
+                Transaction.user_id == uid,
                 Transaction.date >= start_of_month
             ).group_by(Category.id, Category.name).all()
             

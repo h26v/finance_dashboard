@@ -13,6 +13,7 @@ class Account(db.Model):
     type = db.Column(db.String(50), nullable=False) # e.g., 'Bank', 'Cash', 'E-Wallet'
     balance = db.Column(db.Float, nullable=False, default=0.0)
     created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=True, index=True)
     transactions = db.relationship('Transaction', backref='account', lazy=True)
 
     def __repr__(self):
@@ -20,7 +21,8 @@ class Account(db.Model):
 
 class Category(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(100), nullable=False, unique=True)
+    # Lưu ý: KHÔNG unique toàn cục để tránh xung đột giữa người dùng
+    name = db.Column(db.String(100), nullable=False)
     type = db.Column(db.String(10), nullable=False) # 'Income' or 'Expense'
 
     def __repr__(self):
@@ -33,6 +35,7 @@ class Transaction(db.Model):
     date = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
     description = db.Column(db.String(200), nullable=True)
     created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=True, index=True)
     
     account_id = db.Column(db.Integer, db.ForeignKey('account.id'), nullable=False)
     category_id = db.Column(db.Integer, db.ForeignKey('category.id'), nullable=False)
@@ -52,6 +55,7 @@ class Loan(db.Model):
     due_date = db.Column(db.DateTime, nullable=False)
     status = db.Column(db.String(20), nullable=False, default='Active') # 'Active', 'Paid'
     created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=True, index=True)
     
     # Relationship với LoanPayment
     payments = db.relationship('LoanPayment', backref='loan', lazy=True, cascade='all, delete-orphan')
@@ -82,6 +86,7 @@ class LoanPayment(db.Model):
     payment_date = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
     account_id = db.Column(db.Integer, db.ForeignKey('account.id'), nullable=True)  # Tài khoản thanh toán
     created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=True, index=True)
     
     def __repr__(self):
         return f'<LoanPayment {self.id} - {self.amount}>'
@@ -97,6 +102,7 @@ class SavingsGoal(db.Model):
     target_date = db.Column(db.DateTime, nullable=False)
     account_id = db.Column(db.Integer, db.ForeignKey('account.id'), nullable=True)
     status = db.Column(db.String(20), nullable=False, default='Active')  # 'Active', 'Completed', 'Cancelled'
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=True, index=True)
     
     def __repr__(self):
         return f'<SavingsGoal {self.name}>'
@@ -114,6 +120,13 @@ class User(db.Model):
     email = db.Column(db.String(120), unique=True, nullable=False)
     password_hash = db.Column(db.String(255), nullable=False)
     created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+
+    # Quan hệ thuận tiện (không bắt buộc)
+    accounts = db.relationship('Account', backref='owner', lazy=True)
+    transactions = db.relationship('Transaction', backref='owner', lazy=True)
+    loans = db.relationship('Loan', backref='owner', lazy=True)
+    loan_payments = db.relationship('LoanPayment', backref='owner', lazy=True)
+    savings_goals = db.relationship('SavingsGoal', backref='owner', lazy=True)
 
     def __repr__(self):
         return f'<User {self.email}>'

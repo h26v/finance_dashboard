@@ -2,6 +2,7 @@
 TaiKhoan Services - Business logic cho quản lý tài khoản
 """
 from src.models import db, Account, Transaction, Category
+from flask import session
 from src.features.base import BaseService, BaseValidator
 
 
@@ -14,7 +15,13 @@ class TaiKhoanService(BaseService):
     def get_total_balance(cls):
         """Tính tổng số dư tất cả tài khoản"""
         from sqlalchemy import func
-        total = db.session.query(func.sum(Account.balance)).scalar()
+        uid = session.get('user_id')
+        query = db.session.query(func.sum(Account.balance))
+        if uid is not None:
+            query = query.filter(Account.user_id == uid)
+        else:
+            return 0
+        total = query.scalar()
         return total or 0
     
     @classmethod
@@ -24,8 +31,8 @@ class TaiKhoanService(BaseService):
         errors = TaiKhoanValidator.validate(name=name, account_type=account_type, balance=balance)
         if errors:
             raise ValueError('; '.join(errors))
-        
-        account = Account(name=name, type=account_type, balance=balance)
+        uid = session.get('user_id')
+        account = Account(name=name, type=account_type, balance=balance, user_id=uid)
         db.session.add(account)
         db.session.commit()
         return account
@@ -84,12 +91,14 @@ class TaiKhoanService(BaseService):
             db.session.flush()
         
         # Tạo 2 giao dịch
+        uid = session.get('user_id')
         transaction_out = Transaction(
             type='Expense',
             amount=amount,
             description=f"Chuyển đến {to_account.name}: {description}",
             account_id=from_account_id,
-            category_id=transfer_category.id
+            category_id=transfer_category.id,
+            user_id=uid
         )
         
         transaction_in = Transaction(
@@ -97,7 +106,8 @@ class TaiKhoanService(BaseService):
             amount=amount,
             description=f"Chuyển từ {from_account.name}: {description}",
             account_id=to_account_id,
-            category_id=transfer_category.id
+            category_id=transfer_category.id,
+            user_id=uid
         )
         
         db.session.add_all([transaction_out, transaction_in])

@@ -21,6 +21,7 @@ class AccountORM(db.Model):
     type = db.Column(db.String(50), nullable=False)
     balance = db.Column(db.Float, nullable=False, default=0.0)
     created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    user_id = db.Column(db.Integer, nullable=True, index=True)
     
     # Relationships
     transactions = db.relationship('TransactionORM', backref='account', lazy=True)
@@ -34,7 +35,8 @@ class CategoryORM(db.Model):
     __tablename__ = 'category'
     
     id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(100), nullable=False, unique=True)
+    # Không unique toàn cục để tránh xung đột giữa người dùng
+    name = db.Column(db.String(100), nullable=False)
     type = db.Column(db.String(10), nullable=False)  # 'Income' or 'Expense'
     
     # Relationships
@@ -54,6 +56,7 @@ class TransactionORM(db.Model):
     date = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
     description = db.Column(db.String(200), nullable=False)
     created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    user_id = db.Column(db.Integer, nullable=True, index=True)
     
     # Foreign Keys
     account_id = db.Column(db.Integer, db.ForeignKey('account.id'), nullable=False)
@@ -79,6 +82,7 @@ class LoanORM(db.Model):
     due_date = db.Column(db.DateTime, nullable=False)
     status = db.Column(db.String(20), nullable=False, default='Active')
     created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    user_id = db.Column(db.Integer, nullable=True, index=True)
     
     # Relationships
     payments = db.relationship(
@@ -102,6 +106,7 @@ class LoanPaymentORM(db.Model):
     payment_date = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
     account_id = db.Column(db.Integer, db.ForeignKey('account.id'), nullable=True)
     created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    user_id = db.Column(db.Integer, nullable=True, index=True)
     
     def __repr__(self):
         return f'<LoanPaymentORM {self.id}: {self.amount}>'
@@ -119,6 +124,7 @@ class SavingsGoalORM(db.Model):
     target_date = db.Column(db.DateTime, nullable=False)
     account_id = db.Column(db.Integer, db.ForeignKey('account.id'), nullable=True)
     status = db.Column(db.String(20), nullable=False, default='Active')
+    user_id = db.Column(db.Integer, nullable=True, index=True)
     
     def __repr__(self):
         return f'<SavingsGoalORM {self.id}: {self.name}>'

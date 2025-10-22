@@ -2,6 +2,7 @@
 GiaoDich Services - Business logic cho quản lý giao dịch
 """
 from src.models import db, Transaction, Category, Account
+from flask import session
 from src.features.base import BaseService, BaseValidator
 from datetime import datetime
 
@@ -15,7 +16,13 @@ class GiaoDichService(BaseService):
     def get_with_filters(cls, page=1, per_page=20, account_filter=None, 
                         category_filter=None, type_filter=None):
         """Lấy danh sách giao dịch với filtering và pagination"""
+        uid = session.get('user_id')
         query = Transaction.query
+        if uid is not None:
+            query = query.filter(Transaction.user_id == uid)
+        else:
+            # Chưa đăng nhập → trả rỗng
+            return Transaction.query.filter(False)
         
         if account_filter:
             query = query.filter(Transaction.account_id == account_filter)
@@ -44,7 +51,8 @@ class GiaoDichService(BaseService):
             raise ValueError('; '.join(errors))
         
         # Lấy tài khoản
-        account = Account.query.get_or_404(account_id)
+        uid = session.get('user_id')
+        account = Account.query.filter(Account.id == account_id, Account.user_id == uid).first_or_404()
         
         # Cập nhật số dư
         if transaction_type == 'Income':
@@ -61,7 +69,8 @@ class GiaoDichService(BaseService):
             description=description,
             account_id=account_id,
             category_id=category_id,
-            date=date
+            date=date,
+            user_id=uid
         )
         
         db.session.add(transaction)
@@ -91,14 +100,15 @@ class GiaoDichService(BaseService):
         old_account_id = transaction.account_id
         
         # Hoàn tác hiệu ứng cũ
-        old_account = Account.query.get(old_account_id)
+        uid = session.get('user_id')
+        old_account = Account.query.filter(Account.id == old_account_id, Account.user_id == uid).first_or_404()
         if old_type == 'Income':
             old_account.balance -= old_amount
         else:
             old_account.balance += old_amount
         
         # Áp dụng hiệu ứng mới
-        new_account = Account.query.get(account_id)
+        new_account = Account.query.filter(Account.id == account_id, Account.user_id == uid).first_or_404()
         if transaction_type == 'Income':
             new_account.balance += amount
         else:
@@ -136,7 +146,13 @@ class GiaoDichService(BaseService):
     @classmethod
     def get_recent_transactions(cls, limit=5):
         """Lấy giao dịch gần đây"""
-        return Transaction.query.order_by(Transaction.date.desc()).limit(limit).all()
+        uid = session.get('user_id')
+        query = Transaction.query
+        if uid is not None:
+            query = query.filter(Transaction.user_id == uid)
+        else:
+            return []
+        return query.order_by(Transaction.date.desc()).limit(limit).all()
 
 
 class DanhMucService(BaseService):
@@ -149,10 +165,15 @@ class DanhMucService(BaseService):
         """Lấy tổng chi tiêu theo danh mục"""
         from sqlalchemy import func, desc
         
+        uid = session.get('user_id')
         query = db.session.query(
             Category.name,
             func.sum(Transaction.amount).label('total')
         ).join(Transaction).filter(Transaction.type == 'Expense')
+        if uid is not None:
+            query = query.filter(Transaction.user_id == uid)
+        else:
+            return []
         
         if start_date:
             query = query.filter(Transaction.date >= start_date)

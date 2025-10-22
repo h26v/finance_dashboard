@@ -33,11 +33,13 @@ def create_app(config_name='development'):
     with app.app_context():
         # Create tables từ ORM models
         db.create_all()
+        # Đảm bảo schema có cột user_id để tách dữ liệu theo người dùng
+        ensure_user_scoped_schema()
         
         # Initialize DI Container
         container = init_container(db)
         
-        # Seed data (nếu cần)
+        # Seed chỉ tạo tài khoản admin mặc định (không seed dữ liệu demo)
         seed_database_if_empty(container)
     
     # === 4. REGISTER BLUEPRINTS (Presentation Layer) ===
@@ -61,69 +63,15 @@ def seed_database_if_empty(container):
         container: DI Container
     """
     try:
-        account_service = container.get('account_service')
-        accounts = account_service.get_all_accounts()
-        
-        if not accounts:
-            print("Database empty, seeding sample data...")
-            seed_sample_data(container)
-            print("Seeding completed!")
-
+        # Chỉ đảm bảo có admin mặc định
         ensure_default_admin_user()
     except Exception as e:
         print(f"Error seeding data: {e}")
 
 
 def seed_sample_data(container):
-    """
-    Tạo sample data sử dụng Domain Models và Application Services.
-    
-    Args:
-        container: DI Container
-    """
-    from datetime import datetime, timedelta
-    from src.domain.models import Category
-    from src.domain.value_objects import TransactionType
-    
-    # Get services and repos
-    account_service = container.get('account_service')
-    category_repo = container.get('category_repo')
-    
-    # Create accounts
-    account1_id = account_service.create_account(
-        name='Tài khoản Ngân hàng',
-        account_type_str='Bank',
-        initial_balance=20580.50
-    )
-    
-    account2_id = account_service.create_account(
-        name='Ví tiền mặt',
-        account_type_str='Cash',
-        initial_balance=500.0
-    )
-    
-    # Create categories
-    categories_data = [
-        ('Lương', TransactionType.INCOME),
-        ('Tiền thưởng', TransactionType.INCOME),
-        ('Đầu tư', TransactionType.INCOME),
-        ('Ăn uống', TransactionType.EXPENSE),
-        ('Mua sắm', TransactionType.EXPENSE),
-        ('Giải trí', TransactionType.EXPENSE),
-        ('Đi lại', TransactionType.EXPENSE),
-        ('Hóa đơn', TransactionType.EXPENSE),
-    ]
-    
-    for name, trans_type in categories_data:
-        category = Category(
-            category_id=None,
-            name=name,
-            transaction_type=trans_type
-        )
-        category_repo.save(category)
-    
-    print(f"Created accounts: {account1_id}, {account2_id}")
-    print(f"Created {len(categories_data)} categories")
+    """ĐÃ TẮT: Không còn seed dữ liệu mẫu toàn cục để đảm bảo dữ liệu riêng theo người dùng"""
+    return
 
 
 def ensure_default_admin_user():
@@ -149,6 +97,35 @@ def ensure_default_admin_user():
     except Exception as exc:  # pylint: disable=broad-except
         db.session.rollback()
         print(f"Error creating default admin user: {exc}")
+
+
+def ensure_user_scoped_schema():
+    """Đảm bảo các bảng có cột user_id (SQLite simple migration)."""
+    from sqlalchemy import text
+
+    def _has_column(table: str, column: str) -> bool:
+        # Quote table name to handle reserved words like "transaction"
+        rows = db.session.execute(text(f"PRAGMA table_info(\"{table}\")")).fetchall()
+        return any(r[1] == column for r in rows)
+
+    table_columns = {
+        'account': ['user_id'],
+        'transaction': ['user_id'],
+        'loan': ['user_id'],
+        'loan_payment': ['user_id'],
+        'savings_goal': ['user_id'],
+    }
+
+    for table, columns in table_columns.items():
+        for col in columns:
+            try:
+                if not _has_column(table, col):
+                    db.session.execute(text(f"ALTER TABLE \"{table}\" ADD COLUMN {col} INTEGER"))
+                    db.session.commit()
+                    print(f"Added column {col} to {table}")
+            except Exception as exc:  # pragma: no cover - best effort
+                db.session.rollback()
+                print(f"Skip adding column {col} to {table}: {exc}")
 
 
 def register_blueprints(app):
@@ -351,7 +328,7 @@ if __name__ == '__main__':
     Entry point for development server.
     
     PRODUCTION: Use gunicorn or similar WSGI server instead:
-        gunicorn -w 4 -b 0.0.0.0:5000 "app_new:create_app()"
+        gunicorn -w 4 -b 0.0.0.0:80 "app_new:create_app()"
     """
     app = create_app('development')
     
@@ -373,9 +350,9 @@ if __name__ == '__main__':
     
     # Run development server
     app.run(
-        debug=False,
+        debug=True,
         host='0.0.0.0',
         port=80,
-        use_reloader=False  # Disable on Windows to avoid issues
+        use_reloader=True  # Disable on Windows to avoid issues
     )
 
