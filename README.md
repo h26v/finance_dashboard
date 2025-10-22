@@ -1,84 +1,191 @@
 # Finance Dashboard
 
-<a href="kaitovu.site">Live Demo</a>
+Ứng dụng quản lý tài chính cá nhân với kiến trúc Clean Architecture + DDD, hỗ trợ quản lý tài khoản, giao dịch, khoản vay và báo cáo.
 
-Ứng dụng quản lý tài chính cá nhân (Flask) — dashboard, tài khoản, giao dịch, khoản nợ.
+- Live demo: https://kaitovu.site
+- Default credential: `admin@example.com` / `admin123`
 
-## Tổng quan
+## Tính năng chính
 
-Đây là một project Flask nhỏ để theo dõi tài khoản, giao dịch và các khoản vay. Giao diện dùng template Jinja + CSS/JS tĩnh.
+- Tổng quan Dashboard (số dư, thu/chi, thống kê nhanh)
+- Quản lý tài khoản (ngân hàng, tiền mặt…)
+- Ghi nhận giao dịch (thu/chi, phân loại danh mục)
+- Quản lý khoản vay và lịch thanh toán
+- Báo cáo và lọc theo danh mục/thời gian
+- Xác thực cơ bản (đăng nhập/đăng ký)
 
-Một vài điểm nổi bật:
-- Hiển thị tổng số dư, biểu đồ thu/chi, danh sách giao dịch.
-- Quản lý tài khoản, giao dịch, khoản vay (thêm/sửa/xóa).
-- Nhắc nhở khoản nợ (overdue / due_soon) trên trang Dashboard.
-- Popover "virtual card" trên trang quản lý tài khoản khi nhấn `Sửa` (đã được thêm vào template).
+## Công nghệ
 
-## Yêu cầu
+- Backend: Flask 2.3, Flask-SQLAlchemy 3.x
+- View: Jinja2, HTML/CSS/JS
+- CSDL mặc định: SQLite (có thể đổi sang Postgres/MySQL qua biến môi trường)
 
-- Python 3.9+ (được phát triển/test trên Windows)
-- pip
+## Cấu trúc dự án (rút gọn)
 
-Gói Python cần thiết được liệt kê trong `requirements.txt`.
+```
+app.py                 # Application Factory + entry point dev
+config.py              # Cấu hình môi trường
+requirements.txt       # Thư viện Python
+src/
+  domain/              # Domain model, services, repositories (DDD)
+  features/            # Tổ chức theo tính năng (accounts, loans, ...)
+  infrastructure/      # DI container, mappers, persistence
+  presentation/web/    # Routes/Controllers cho giao diện web
+static/                # CSS/JS tĩnh
+templates/             # Giao diện Jinja2
+```
 
-## Cài đặt (PowerShell, Windows)
+## Biến môi trường
 
-Mở PowerShell và chạy các lệnh sau từ thư mục gốc của repository:
+- `SECRET_KEY`: Khóa bí mật Flask
+- `DATABASE_URL`: Chuỗi kết nối SQLAlchemy. Ví dụ:
+  - SQLite (file tuyệt đối): `sqlite:////opt/finance_dashboard/data/app.db`
+  - Postgres: `postgresql+psycopg2://user:pass@host:5432/dbname`
+  - MySQL: `mysql+pymysql://user:pass@host:3306/dbname`
+- `LOAN_REMINDER_DAYS`: Số ngày nhắc trước hạn trả khoản vay (mặc định: 7)
+
+Mặc định nếu không đặt `DATABASE_URL`, ứng dụng dùng SQLite file `database.db` trong thư mục dự án.
+
+---
+
+## Chạy ở môi trường Development
+
+Yêu cầu: Python 3.9+.
 
 ```powershell
-# Tạo virtual environment
+# 1) Tạo và kích hoạt virtualenv
 python -m venv .venv
-# Kích hoạt (PowerShell)
 .\.venv\Scripts\Activate.ps1
-# Cài dependencies
+
+# 2) Cài dependencies
+pip install -r requirements.txt
+
+# 3) Chạy ứng dụng (dev)
+python .\app.py
+```
+
+
+Đăng nhập: `http://localhost/` 
+
+- Email: `admin@example.com`
+- Mật khẩu: `admin123`
+
+---
+
+## Triển khai Production trên Ubuntu (Gunicorn + Nginx)
+
+Các bước dưới đây minh họa triển khai tại thư mục `/opt/finance_dashboard`, reverse proxy qua Nginx, và chạy Gunicorn bằng systemd.
+
+### 1) Cài đặt hệ thống
+
+```bash
+sudo apt update && sudo apt install -y python3-pip python3-venv nginx git
+```
+
+### 2) Lấy mã nguồn và cài dependencies
+
+```bash
+sudo mkdir -p /opt/finance_dashboard
+sudo chown $USER:$USER /opt/finance_dashboard
+cd /opt/finance_dashboard
+
+git clone https://github.com/kaito7926/finance_dashboard.git .
+python3 -m venv venv
+source venv/bin/activate
+pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-## Chạy ứng dụng (phát triển)
+### 3) Tạo systemd service cho Gunicorn
 
-Thiết lập biến môi trường và chạy Flask:
+Tạo file dịch vụ: `/etc/systemd/system/finance-dashboard.service`
 
-```powershell
-$env:FLASK_APP = "app.py"
-$env:FLASK_ENV = "development"
-flask run --host=0.0.0.0 --port=5000
+```ini
+[Unit]
+Description=Finance Dashboard (Gunicorn)
+After=network.target
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/finance_dashboard
+Environment=SECRET_KEY=change-me-strong
+# Ví dụ SQLite file riêng trong /opt/finance_dashboard/data
+Environment=DATABASE_URL=sqlite:////opt/finance_dashboard/data/app.db
+
+ExecStart=/opt/finance_dashboard/venv/bin/gunicorn -w 3 -b 127.0.0.1:8000 "app:create_app('production')"
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
 ```
 
-Mở trình duyệt tới: http://127.0.0.1:5000
+Kích hoạt và chạy dịch vụ:
 
-Nếu bạn dùng CMD thay vì PowerShell, thay `Activate.ps1` bằng `.\ .venv\Scripts\activate` (CMD) hoặc dùng tương ứng trên bash/macOS.
+```bash
+sudo mkdir -p /opt/finance_dashboard/data
+sudo chown -R www-data:www-data /opt/finance_dashboard
+sudo systemctl daemon-reload
+sudo systemctl enable --now finance-dashboard
+sudo systemctl status finance-dashboard --no-pager
+```
 
-## Cấu hình
+### 4) Cấu hình Nginx (reverse proxy + static)
 
-Một số cấu hình quan trọng nằm trong `config.py` hoặc `instance/` (nếu có):
+Tạo file cấu hình: `/etc/nginx/sites-available/finance-dashboard`
 
-- `LOAN_REMINDER_DAYS` — số ngày dùng để tính "sắp đến hạn" trên Dashboard (mặc định 7).
+```nginx
+server {
+    listen 80;
+    server_name kaitovu.site;  # Đổi thành domain của bạn
 
-## Vị trí mã liên quan
+    # Tối ưu proxy tới Gunicorn
+    location /static/ {
+        alias /opt/finance_dashboard/static/;
+        access_log off;
+        expires 30d;
+    }
 
-Để nhanh chóng tìm phần xử lý nhắc nhở khoản nợ và popover tài khoản:
+    location / {
+        proxy_pass http://127.0.0.1:8000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 300;
+    }
+}
+```
 
-- Nhắc nhở khoản nợ (business logic): `src/application/services/dashboard_application_service.py` (hàm `get_loan_reminders`).
-- Controller / template data: `src/presentation/web/controllers/dashboard_controller.py`.
-- Template hiển thị nhắc nhở: `templates/dashboard.html`.
-- Popover "virtual card" cho trang quản lý tài khoản: `templates/accounts.html` (JS nhỏ đã được thêm vào cuối file để mở/đóng popover trên click).
+Kích hoạt site và reload Nginx:
 
-## Ghi chú kỹ thuật
+```bash
+sudo ln -s /etc/nginx/sites-available/finance-dashboard /etc/nginx/sites-enabled/
+sudo nginx -t
+sudo systemctl reload nginx
+```
 
-- Template sử dụng Jinja; một vài chỗ (ví dụ `{{ income_vs_expenses_data | tojson }}`) nhúng JSON vào JavaScript — nếu linter tĩnh báo lỗi, đó thường là báo nhầm do tệp chưa được render.
-- So sánh ngày giờ trong `get_loan_reminders` dùng `datetime.now()`; nếu bạn cần hỗ trợ timezone, cân nhắc dùng `zoneinfo`/`pytz` và lưu rõ ràng datetime có tzinfo.
+(Tùy chọn) Bật HTTPS với Let’s Encrypt:
 
-## Kiểm thử
+```bash
+sudo apt install -y certbot python3-certbot-nginx
+sudo certbot --nginx -d kaitovu.site
+```
 
-Hiện repository không chứa test tự động. Đề xuất:
-- Thêm unit tests cho `get_loan_reminders` (happy path, fully paid loan, fallback legacy path).
+### 5) Kiểm tra và cập nhật
 
-## Phát triển & đóng gói
+- Kiểm tra service: `sudo systemctl status finance-dashboard`
+- Log ứng dụng: `journalctl -u finance-dashboard -f`
+- Cập nhật phiên bản mới:
+  ```bash
+  cd /opt/finance_dashboard
+  sudo -u www-data git pull
+  sudo systemctl restart finance-dashboard
+  ```
 
-- Tuân theo chuẩn Flask + virtualenv.
-- Khi deploy, sử dụng WSGI server (gunicorn/uwsgi) và cấu hình biến môi trường phù hợp.
+---
 
-## Troubleshooting
 
-- Lỗi template Jinja hiển thị trong editor/IDE (linter): chạy app thực tế để kiểm tra render. Hầu hết lỗi là false positive do linter JS/HTML không hiểu Jinja.
-- Nếu Flask không khởi động: kiểm tra virtualenv, `requirements.txt` và biến môi trường `FLASK_APP`.
+
+
