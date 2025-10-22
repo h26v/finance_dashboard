@@ -76,13 +76,13 @@ python .\app.py
 
 Các bước dưới đây minh họa triển khai tại thư mục `/opt/finance_dashboard`, reverse proxy qua Nginx, và chạy Gunicorn bằng systemd.
 
-### 1) Cài đặt hệ thống
+#### 1) Cài đặt hệ thống
 
 ```bash
 sudo apt update && sudo apt install -y python3-pip python3-venv nginx git
 ```
 
-### 2) Lấy mã nguồn và cài dependencies
+#### 2) Lấy mã nguồn và cài dependencies
 
 ```bash
 sudo mkdir -p /opt/finance_dashboard
@@ -96,7 +96,7 @@ pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-### 3) Tạo systemd service cho Gunicorn
+#### 3) Tạo systemd service cho Gunicorn
 
 Tạo file dịch vụ: `/etc/systemd/system/finance-dashboard.service`
 
@@ -131,7 +131,7 @@ sudo systemctl enable --now finance-dashboard
 sudo systemctl status finance-dashboard --no-pager
 ```
 
-### 4) Cấu hình Nginx (reverse proxy + static)
+#### 4) Cấu hình Nginx (reverse proxy + static)
 
 Tạo file cấu hình: `/etc/nginx/sites-available/finance-dashboard`
 
@@ -173,7 +173,7 @@ sudo apt install -y certbot python3-certbot-nginx
 sudo certbot --nginx -d kaitovu.site
 ```
 
-### 5) Kiểm tra và cập nhật
+#### 5) Kiểm tra và cập nhật
 
 - Kiểm tra service: `sudo systemctl status finance-dashboard`
 - Log ứng dụng: `journalctl -u finance-dashboard -f`
