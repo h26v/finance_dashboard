@@ -373,9 +373,9 @@ if __name__ == '__main__':
     
     # Run development server
     app.run(
-        debug=True,
+        debug=False,
         host='0.0.0.0',
-        port=5000,
+        port=80,
         use_reloader=False  # Disable on Windows to avoid issues
     )
 
