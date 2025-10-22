@@ -2,7 +2,7 @@
 Dashboard Application Service - Use Cases cho Dashboard
 """
 from typing import Dict, List
-from datetime import datetime
+from datetime import datetime, timedelta
 from src.domain.repositories import IAccountRepository, ITransactionRepository, ILoanRepository
 from src.domain.value_objects import Money
 
@@ -73,6 +73,82 @@ class DashboardApplicationService:
                 'category_id': tx.category_id
             })
         return enriched
+
+    def get_loan_reminders(self, reminder_days: int = 7) -> Dict[str, List[Dict]]:
+        """
+        Use Case: Lấy danh sách khoản nợ cần nhắc nhở.
+        - overdue: đã quá hạn (due_date < hôm nay) và còn nợ, trạng thái đang Active
+        - due_soon: sắp đến hạn trong reminder_days ngày tới (bao gồm hôm nay)
+
+        Args:
+            reminder_days: số ngày nhắc trước hạn
+
+        Returns:
+            Dict với 2 keys: 'overdue' và 'due_soon', mỗi phần tử là list các loan DTO
+        """
+        now = datetime.now()
+        upcoming_threshold = now + timedelta(days=reminder_days)
+
+        loans = self._loan_repo.find_active_loans()
+
+        overdue: List[Dict] = []
+        due_soon: List[Dict] = []
+
+        # Primary path: domain repository
+        if loans:
+            for loan in loans:
+                remaining = loan.calculate_remaining_amount()
+                if remaining.is_zero():
+                    continue
+
+                days_to_due = (loan.due_date - now).days
+                dto = {
+                    'id': loan.id,
+                    'type': loan.loan_type.value,
+                    'person_name': loan.person_name,
+                    'due_date': loan.due_date,
+                    'days_to_due': days_to_due,
+                    'remaining_amount': remaining.value,
+                }
+
+                if loan.due_date < now:
+                    overdue.append(dto)
+                elif now <= loan.due_date <= upcoming_threshold:
+                    due_soon.append(dto)
+        else:
+            # Fallback path: use legacy SQLAlchemy models where current UI writes data
+            try:
+                from src.models import Loan as LegacyLoan, db as legacy_db  # noqa: WPS433
+                legacy_loans = LegacyLoan.query.filter(LegacyLoan.status == 'Active').all()
+                for l in legacy_loans:
+                    remaining_float = l.calculate_remaining_amount()
+                    if remaining_float <= 0:
+                        continue
+                    days_to_due = (l.due_date - now).days
+                    dto = {
+                        'id': l.id,
+                        'type': l.type,
+                        'person_name': l.person_name,
+                        'due_date': l.due_date,
+                        'days_to_due': days_to_due,
+                        'remaining_amount': float(remaining_float),
+                    }
+                    if l.due_date < now:
+                        overdue.append(dto)
+                    elif now <= l.due_date <= upcoming_threshold:
+                        due_soon.append(dto)
+            except Exception:
+                # If legacy model not available, just return empty lists
+                pass
+
+        # Sort for better UX
+        overdue.sort(key=lambda x: x['days_to_due'])  # most overdue first (more negative)
+        due_soon.sort(key=lambda x: x['days_to_due'])  # sooner first
+
+        return {
+            'overdue': overdue,
+            'due_soon': due_soon,
+        }
 
 
 

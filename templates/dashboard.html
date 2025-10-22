@@ -4,6 +4,49 @@
 
 {% block content %}
 <div class="flex flex-col gap-6">
+    {% if loan_reminders and (loan_reminders.overdue or loan_reminders.due_soon) %}
+    <div class="flex flex-col gap-2 rounded-lg p-4 bg-[#332222] border border-red-500/30">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-red-400">notification_important</span>
+                <h2 class="text-white text-lg font-semibold">Nhắc nhở khoản nợ</h2>
+            </div>
+            <span class="text-[#f2b8b5] text-sm">Nhắc trước {{ loan_reminder_days }} ngày</span>
+        </div>
+        {% if loan_reminders.overdue %}
+        <div class="mt-2">
+            <p class="text-red-300 text-sm font-medium mb-1">Đã quá hạn</p>
+            <ul class="list-disc pl-5 space-y-1">
+                {% for item in loan_reminders.overdue %}
+                <li class="text-[#f2b8b5] text-sm">
+                    <a class="underline hover:text-white" href="{{ url_for('loans.detail', loan_id=item.id) }}">{{ item.person_name }}</a>
+                    còn {{ "{:,.0f}".format(item.remaining_amount) }} ₫ • hạn {{ item.due_date.strftime('%d/%m/%Y') }}
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+        {% if loan_reminders.due_soon %}
+        <div class="mt-2">
+            <p class="text-yellow-300 text-sm font-medium mb-1">Sắp đến hạn</p>
+            <ul class="list-disc pl-5 space-y-1">
+                {% for item in loan_reminders.due_soon %}
+                <li class="text-[#f5e7b5] text-sm">
+                    <a class="underline hover:text-white" href="{{ url_for('loans.detail', loan_id=item.id) }}">{{ item.person_name }}</a>
+                    còn {{ "{:,.0f}".format(item.remaining_amount) }} ₫ • còn {{ item.days_to_due }} ngày ({{ item.due_date.strftime('%d/%m/%Y') }})
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+        <div class="mt-2">
+            <a href="{{ url_for('loans.index') }}" class="inline-flex items-center gap-2 px-3 py-1.5 bg-[#29382f] text-white rounded-md text-sm hover:bg-[#3a4a40]">
+                <span class="material-symbols-outlined text-sm">list</span>
+                Quản lý khoản nợ
+            </a>
+        </div>
+    </div>
+    {% endif %}
     <div class="flex flex-col gap-2 mb-2">
         <h1 class="text-white text-[32px] font-bold leading-tight tracking-[-0.015em]">Tổng quan tài chính</h1>
         <p class="text-[#9eb7a8] text-base font-normal leading-normal">Chào mừng bạn trở lại! Đây là tổng quan tài chính của bạn.</p>

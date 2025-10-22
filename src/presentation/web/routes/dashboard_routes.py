@@ -23,6 +23,20 @@ def index():
     return controller.index()
 
 
+@dashboard_bp.route('/home')
+def index_home():
+    """GET /home - Alias to dashboard home (blueprint-backed)"""
+    controller = _get_controller()
+    return controller.index()
+
+
+@dashboard_bp.route('/dashboard')
+def index_dashboard_alias():
+    """GET /dashboard - Alias to dashboard home (blueprint-backed)"""
+    controller = _get_controller()
+    return controller.index()
+
+
 @dashboard_bp.route('/api/chart-data')
 def get_chart_data():
     """GET /api/chart-data?period=30 - Lấy dữ liệu biểu đồ"""
