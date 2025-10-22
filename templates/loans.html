@@ -7,10 +7,17 @@
     <!-- Header with Add Button -->
     <div class="flex items-center justify-between">
         <h1 class="text-white text-[32px] font-bold leading-tight tracking-[-0.015em]">Quản lý khoản nợ</h1>
-        <a href="{{ url_for('loans.create') }}" class="flex min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-4 bg-primary text-background-dark text-sm font-bold leading-normal tracking-[0.015em] hover:bg-[#19b555] transition-colors">
-            <span class="material-symbols-outlined mr-2">add</span>
-            <span class="truncate">Thêm khoản nợ</span>
-        </a>
+        <div class="flex gap-3">
+            <a href="{{ url_for('reports.export_loans_excel') }}" 
+               class="flex items-center gap-2 px-4 py-2 bg-primary/20 text-primary rounded-lg font-medium hover:bg-primary/30 transition-colors">
+                <span class="material-symbols-outlined">download</span>
+                <span>Xuất Excel</span>
+            </a>
+            <a href="{{ url_for('loans.create') }}" class="flex min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-4 bg-primary text-background-dark text-sm font-bold leading-normal tracking-[0.015em] hover:bg-[#19b555] transition-colors">
+                <span class="material-symbols-outlined mr-2">add</span>
+                <span class="truncate">Thêm khoản nợ</span>
+            </a>
+        </div>
     </div>
 
     <!-- Loans Section (Borrowed Money) -->
