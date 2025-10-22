@@ -5,13 +5,18 @@
 {% block content %}
 <div class="flex flex-col gap-6">
     {% if loan_reminders and (loan_reminders.overdue or loan_reminders.due_soon) %}
-    <div class="flex flex-col gap-2 rounded-lg p-4 bg-[#332222] border border-red-500/30">
+    <div id="loanReminderCard" class="flex flex-col gap-2 rounded-lg p-4 bg-[#332222] border border-red-500/30">
         <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
                 <span class="material-symbols-outlined text-red-400">notification_important</span>
                 <h2 class="text-white text-lg font-semibold">Nhắc nhở khoản nợ</h2>
             </div>
-            <span class="text-[#f2b8b5] text-sm">Nhắc trước {{ loan_reminder_days }} ngày</span>
+            <div class="flex items-center gap-2">
+                <span class="text-[#f2b8b5] text-sm">Nhắc trước {{ loan_reminder_days }} ngày</span>
+                <button id="dismissLoanReminderBtn" aria-label="Đóng thông báo" title="Đóng" class="ml-2 inline-flex items-center justify-center h-8 w-8 rounded-full bg-transparent hover:bg-[#3a2a2a] text-[#d6a9a9]">
+                    <span class="material-symbols-outlined text-sm">close</span>
+                </button>
+            </div>
         </div>
         {% if loan_reminders.overdue %}
         <div class="mt-2">
@@ -134,5 +139,44 @@
 <script>
     const incomeVsExpensesData = {{ income_vs_expenses_data | tojson }};
     const expenseCategoriesData = {{ expense_categories_data | tojson }};
+
+    // Loan reminder dismiss logic: hide for the rest of today when dismissed
+    (function () {
+        try {
+            const reminderCard = document.getElementById('loanReminderCard');
+            const dismissBtn = document.getElementById('dismissLoanReminderBtn');
+            if (!reminderCard || !dismissBtn) return;
+
+            const storageKey = 'loanReminderDismissedDate';
+            const today = new Date().toISOString().slice(0, 10); // YYYY-MM-DD
+
+            // If dismissed today, hide
+            try {
+                const dismissedDate = localStorage.getItem(storageKey);
+                if (dismissedDate === today) {
+                    reminderCard.style.display = 'none';
+                }
+            } catch (e) {
+                // localStorage may be unavailable in some contexts; ignore
+                console.warn('Could not read localStorage for loan reminder dismissal', e);
+            }
+
+            dismissBtn.addEventListener('click', function () {
+                try {
+                    localStorage.setItem(storageKey, today);
+                } catch (e) {
+                    console.warn('Could not write localStorage for loan reminder dismissal', e);
+                }
+                // animate out then hide
+                reminderCard.style.transition = 'opacity 200ms ease, transform 200ms ease';
+                reminderCard.style.opacity = '0';
+                reminderCard.style.transform = 'translateY(-6px)';
+                setTimeout(function () { reminderCard.style.display = 'none'; }, 220);
+            });
+        } catch (err) {
+            // defensive: don't break other scripts
+            console.error('Loan reminder dismiss script error', err);
+        }
+    })();
 </script>
 {% endblock %}
