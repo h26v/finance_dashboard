@@ -1,6 +1,6 @@
 # Finance Dashboard
 
-[Live Demo](kaitovu.site)
+<a href="kaitovu.site">Live Demo</a>
 
 Ứng dụng quản lý tài chính cá nhân (Flask) — dashboard, tài khoản, giao dịch, khoản nợ.
 
