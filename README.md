@@ -1,4 +1,8 @@
 # Finance Dashboard
+![GitHub Copilot](https://img.shields.io/badge/GitHub_Copilot-8957E5?style=for-the-badge&logo=github-copilot&logoColor=white)
+![Google Gemini](https://img.shields.io/badge/google%20gemini-8E75B2?style=for-the-badge&logo=google%20gemini&logoColor=white)
+![ChatGPT](https://img.shields.io/badge/chatGPT-74aa9c?style=for-the-badge&logo=openai&logoColor=white)
+![Python](https://img.shields.io/badge/python-3670A0?style=for-the-badge&logo=python&logoColor=ffdd54)
 
 Ứng dụng quản lý tài chính cá nhân với kiến trúc Clean Architecture + DDD, hỗ trợ quản lý tài khoản, giao dịch, khoản vay và báo cáo.
 
